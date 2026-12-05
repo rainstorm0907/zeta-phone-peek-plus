@@ -1,0 +1,18 @@
+{
+  "name": "zeta-desk-peek-proxy",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "placement": {
+    "region": "gcp:us-west1"
+  },
+  "ratelimits": [
+    {
+      "name": "PEEK_RATE_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
+  "vars": {
+    "PROXY_ENABLED": "true"
+  }
+}

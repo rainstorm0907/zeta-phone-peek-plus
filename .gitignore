@@ -1,0 +1,6 @@
+.DS_Store
+.omx/
+node_modules/
+worker/.wrangler/
+worker/.dev.vars
+*.log

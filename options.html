@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>휴대폰 몰래 보기+ 설정</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; padding: 32px 20px; background: #000000; color: #f3f3f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    }
+    .card {
+      max-width: 500px; margin: 0 auto; background: #18181b; border: 1px solid rgba(255,255,255,.09);
+      border-radius: 18px; padding: 24px;
+    }
+    h1 { margin: 0 0 6px; font-size: 18px; }
+    p.sub { margin: 0 0 20px; font-size: 13px; color: #a1a1aa; line-height: 1.55; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 16px 0 6px; }
+    select, input {
+      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.12); background: #0f0f12; color: #fff; font-size: 13px;
+    }
+    .hint { font-size: 12px; color: #9a9aa6; margin-top: 6px; line-height: 1.5; }
+    .sep { height: 1px; background: rgba(255,255,255,.08); margin: 20px 0 6px; }
+    button {
+      margin-top: 20px; width: 100%; padding: 11px; border: 0; border-radius: 10px;
+      background: #7c67ff; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #8c7bff; }
+    .status { margin-top: 12px; font-size: 13px; color: #a7f3d0; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>휴대폰 몰래 보기+ 설정</h1>
+    <p class="sub">테스트용 키로 바로 사용할 수 있고, 원하면 개인 키로 전환할 수 있어요. 키는 확장 저장소에만 보관됩니다.</p>
+
+    <label for="provider">연결 방식</label>
+    <select id="provider">
+      <option value="proxy">테스트용 키 (Gemini 3.5 Flash-Lite)</option>
+      <option value="gemini">Gemini 개인 키 (Gemini 3.5 Flash-Lite)</option>
+      <option value="openai">OpenAI 개인 키 (GPT-4o mini)</option>
+    </select>
+
+    <div id="proxyGroup">
+      <div class="hint" id="proxyHint">기본 연결된 테스트용 키로 바로 동작합니다.</div>
+    </div>
+
+    <div id="keyGroup" style="display:none;">
+      <label for="apiKey">개인 키</label>
+      <input id="apiKey" type="password" placeholder="개인 키를 입력하세요" autocomplete="off" />
+      <div class="hint" id="keyHint">Gemini 무료 키는 Google AI Studio에서 바로 발급받을 수 있습니다.</div>
+      <button id="clearKeyBtn" type="button" style="display:none;margin-top:8px;background:#2a2a2e;border:1px solid rgba(255,255,255,.12);color:#e4e4ec;font-size:12.5px;padding:8px;">저장된 키 삭제</button>
+    </div>
+
+    <div class="sep"></div>
+
+    <label for="refreshMode">핸드폰 기록 업데이트</label>
+    <select id="refreshMode">
+      <option value="natural">자연스럽게 (대화 3회 후)</option>
+      <option value="instant">바로 확인 (메시지 1회마다)</option>
+    </select>
+    <div class="hint" id="refreshHint"></div>
+
+    <button id="saveBtn">저장</button>
+    <div class="status" id="status"></div>
+  </div>
+  <script type="module" src="src/options.js"></script>
+</body>
+</html>
