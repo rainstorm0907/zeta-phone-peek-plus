@@ -123,7 +123,9 @@ zeta-phone-peek-plus/
 │   ├── phone-contract.js # 네 앱 입출력 스키마, 시점·누출·해설체 검증, 공급자 공통 규칙
 │   ├── ai-client.js      # 비현대 판정과 Worker / Gemini / OpenAI 요청
 │   ├── store.js          # 본편 장면·반응, 3턴 갱신 정책, 폰 판·항목(최대 6판 로컬 저장)
-│   ├── panel.js          # 잠금·패턴/PIN·네 앱·다이내믹 아일랜드 토스트·안쪽 사이드 캡처 버튼·조용한 갱신
+│   ├── panel.js          # 상태·제스처·액션 컨트롤러 (Shadow DOM 마운트, 스와이프/패턴 입력, 통신)
+│   ├── panel-views.js    # 잠금·패턴·홈·네 앱(ZPT·시크릿·메시지+·메모+)·캡처/설정 시트 순수 HTML 템플릿
+│   ├── panel-icons.js    # 앱 아이콘·지문 패턴 SVG·날짜/문자열 순수 유틸 (상태 0)
 │   ├── panel-styles.js   # Shadow DOM 전용 iOS 26 다크 + 제타 디자인 토큰 스타일시트
 │   ├── key-field.js      # 격리 키 입력 저장 로직 (확장 신뢰 저장소 직접 저장)
 │   └── options.js        # 옵션 페이지 로직 (테스트용 키 / Gemini / OpenAI · 갱신 모드 저장)
