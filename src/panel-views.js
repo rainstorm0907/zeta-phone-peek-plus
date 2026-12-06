@@ -854,12 +854,14 @@
     const s = String(line || '').trim();
     // *지문*은 은은하게, 대사(따옴표 유무 모두)는 또렷한 흰색으로 구분해 한눈에 읽히게 한다.
     return s.split(/(\*[^*]+\*)/g).filter(Boolean).map((part) => {
-      if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
-        return `<em class="pk-narr">${esc(part.slice(1, -1))}</em>`;
+      const trimmed = part.trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('*') && trimmed.endsWith('*') && trimmed.length > 2) {
+        return `<em class="pk-narr">${esc(trimmed.slice(1, -1))}</em>`;
       }
-      const clean = part.replace(/^["“]|["”]$/g, '').trim();
+      const hasQ = /["“”]/.test(trimmed);
+      const clean = trimmed.replace(/^["“”]+|["“”]+$/g, '').trim();
       if (!clean) return '';
-      const hasQ = /["“”]/.test(part);
       return ` <span class="pk-say">${hasQ ? `“${esc(clean)}”` : esc(clean)}</span>`;
     }).join('').trim();
   }
@@ -897,46 +899,28 @@
 
     return `
       <div class="pk-veil" data-action="dismiss-snap" style="--cap-accent:${accent};">
-        <div class="pk-stage">
-          <div class="pk-snap-stage">
-            <div class="pk-mini-wrap ${ui.snap.fresh ? 'pop' : ''}" data-stop="1">
-              <i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>
-              <div class="pk-mini-phone" aria-hidden="true">
-                ${ui.snap.previewHtml
-                  ? `<div class="pk-mini-dom">${ui.snap.previewHtml}</div>`
-                  : renderMiniThumb(entry.app)}
-              </div>
+        <div class="pk-sheet ${ui.snap.fresh ? 'up' : ''}" data-stop="1">
+          <div class="pk-head">
+            <div class="pk-sub">
+              <div class="pk-l2">어떻게 찔러볼까</div>
+              <div class="pk-l3">들키지 않게 채팅창에 옮기기</div>
             </div>
-            <div class="pk-cap-tag"><i class="pk-live-dot"></i><span>방금 찍은 화면</span></div>
+            <button class="snap-x" data-action="dismiss-snap" title="닫기" aria-label="닫기">${G.closeX}</button>
           </div>
-          <div class="pk-sheet ${ui.snap.fresh ? 'up' : ''}" data-stop="1">
-            <div class="pk-head">
-              <div class="pk-sub">
-                <div class="pk-l2">어떻게 찔러볼까</div>
-                <div class="pk-l3"><i class="pk-live-dot sm"></i>들키지 않게 채팅창에 옮기기</div>
-              </div>
-              <button class="snap-x" data-action="dismiss-snap" title="닫기" aria-label="닫기">${G.closeX}</button>
-            </div>
-            <div class="pk-list">
-              ${actions.map((a, i) => {
-                const lvl = Math.min(3, i + 1);
-                const isHigh = actions.length >= 2 && i === actions.length - 1;
-                const dotsHtml = [1, 2, 3].map((d) => `<i class="${d <= lvl ? (isHigh ? 'on hi' : 'on') : ''}"></i>`).join('');
-                return `
-                <button class="pk-item${isHigh ? ' hi' : ''}${(isConflict || ui.probeBusy) && ui.snap.actionIdx === i ? ' on' : ''}" data-action="choose-move" data-entry="${esc(entry.entryId)}" data-idx="${i}" ${ui.probeBusy ? 'disabled' : ''}>
-                  <div class="pk-it-body">
-                    <div class="pk-it-top">
-                      <span class="pk-it-lbl">${esc(a.label)}</span>
-                      <span class="pk-dots" aria-hidden="true">${dotsHtml}</span>
-                    </div>
-                    <div class="pk-it-line">${formatMoveLineHtml(a.line)}</div>
-                  </div>
-                  <span class="pk-it-go" aria-hidden="true">${G.chevR}</span>
-                </button>`;
-              }).join('')}
-            </div>
-            ${conflictBar}
+          <div class="pk-list">
+            ${actions.map((a, i) => {
+              const isHigh = actions.length >= 2 && i === actions.length - 1;
+              return `
+              <button class="pk-item${isHigh ? ' hi' : ''}${(isConflict || ui.probeBusy) && ui.snap.actionIdx === i ? ' on' : ''}" data-action="choose-move" data-entry="${esc(entry.entryId)}" data-idx="${i}" ${ui.probeBusy ? 'disabled' : ''}>
+                <div class="pk-it-body">
+                  <div class="pk-it-lbl">${esc(a.label)}</div>
+                  <div class="pk-it-line">${formatMoveLineHtml(a.line)}</div>
+                </div>
+                <span class="pk-it-go" aria-hidden="true">${G.chevR}</span>
+              </button>`;
+            }).join('')}
           </div>
+          ${conflictBar}
         </div>
       </div>`;
   }
