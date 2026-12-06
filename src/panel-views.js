@@ -719,7 +719,7 @@
         <div class="mm-lock-view">
           <div class="mm-lock-badge">${G.lockBig}</div>
           <div class="mm-lock-t">이 메모는 잠겨 있습니다</div>
-          <div class="mm-lock-s">방금 푼 잠금으로 숨겨 둔 내용을 볼 수 있어요</div>
+          <div class="mm-lock-s">폰 잠금과 같은 암호예요 · 눌러서 바로 열 수 있어요</div>
           <button class="mm-unlock-btn" data-action="unlock-memo" data-entry="${esc(entry.entryId)}">메모 잠금 해제</button>
         </div>` : `
         <div class="ap-scroll mm-scroll" data-scroll="main">

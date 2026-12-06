@@ -1179,3 +1179,19 @@ test('ZPT 6턴(3왕복) 대화를 허용하고, 시크릿 3번째 탭에 closedT
   assert.equal(res.memo[1].locked, true, '비밀 메모 1개는 잠금 상태를 유지한다');
 });
 
+test('메시지+ 액션 대사가 제3자(contact)에게 말을 걸거나 본편에 없는 제3자 이름을 누출하면 차단한다', () => {
+  const raw = fixture();
+  raw.draft[0].contact = '민준 선배';
+  raw.draft[0].exchange = [
+    { from: 'other', text: '오늘 방과후에 도서실 앞 대기해 둘게' },
+    { from: 'me', text: '아니 오지 마' }
+  ];
+  raw.draft[0].actions = [
+    { label: '은근히 떠보기', line: '*고개를 갸웃하며* "민준 선배, 오늘 방과후에 왜 오지 말라고 했어?"' },
+    { label: '정곡 찔러보기', line: '*시선을 맞추며* "오늘 방과후에 도서실 앞 대기해 둘게 라고 했는데 왜 그래?"' },
+    { label: '가볍게 확인하기', line: '*우산을 접으며* "오늘 방과후에 따로 약속 있는 거 아니었어?"' }
+  ];
+  const res = validatePhoneOutput(raw, input);
+  assert.deepEqual(res.draft[0].actions.map((a) => a.label), ['가볍게 확인하기']);
+});
+
