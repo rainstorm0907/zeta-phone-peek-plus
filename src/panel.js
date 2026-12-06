@@ -1316,7 +1316,7 @@
       if (ui.capturing || ui.probeBusy) return;
       const entry = captureTarget();
       if (!entry) return;
-      if (entry.app === 'memo' && ui.detail.memo && entry.locked && !isMemoUnlocked(entry.entryId)) return;
+      if (entry.app === 'memo' && entry.locked && !isMemoUnlocked(entry.entryId)) return;
       snapGen += 1;
       ui.conflict = null;
       ui.snapError = '';

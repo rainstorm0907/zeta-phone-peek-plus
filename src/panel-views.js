@@ -745,7 +745,7 @@
     if (ui.stage !== 'app') return null;
     if (ui.activeApp === 'secret' && ui.secretView === 'history') return null;
     const rep = representative(ui.activeApp);
-    if (rep && rep.app === 'memo' && ui.detail.memo && rep.locked && !isMemoUnlocked(rep.entryId)) return null;
+    if (rep && rep.app === 'memo' && rep.locked && !isMemoUnlocked(rep.entryId)) return null;
     return rep;
   }
 

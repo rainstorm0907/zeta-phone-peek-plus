@@ -423,6 +423,11 @@ async function testPhone({ tab, panel, text, has, click, action, frameEval, prov
         await click('.nl-item.locked');
         await until(() => has(action('unlock-memo')), 'locked memo shows unlock gate');
         assert.equal(await has('.side-cap'), false, 'locked memo hides capture button completely before unlock');
+        // 잠금 해제하지 않고 목록으로 돌아와도 미해제 잠긴 메모는 캡처 버튼이 숨겨져야 한다
+        await click(action('close-detail'));
+        assert.equal(await has('.side-cap'), false, 'locked memo stays non-capturable after returning to list');
+        await click('.nl-item.locked');
+        await until(() => has(action('unlock-memo')), 'locked memo reopens unlock gate');
         await click(action('unlock-memo'));
         await until(() => has('.mm-del'), 'unlocked memo reveals body with strikethrough line');
         await click(action('close-detail'));
