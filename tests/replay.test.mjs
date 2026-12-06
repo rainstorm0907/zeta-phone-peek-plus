@@ -212,7 +212,7 @@ test('본문 수정은 같은 ID여도 검색 키와 출처 판의 유효성을 
   assert.equal((await invalidateEditions(state, replaced.observed, replaced.changedBranch)).history[0].valid, false, 'replacement invalidates the displaced source');
 });
 
-test('긴 지문 뒤 대사를 앞세우며 지문 꼬리를 보존하고, 최근 6판에서 같은 화자 제목을 최대 6개 고른다', async () => {
+test('긴 지문 뒤 대사를 앞세우며 지문 꼬리를 보존하고, 최근 12판에서 같은 화자 제목을 최대 6개 고른다', async () => {
   const verbose = { ...bot, narration: '지문 '.repeat(300), text: '지문 '.repeat(300) + bot.dialogue };
   assert.ok(excerpt(verbose).startsWith(bot.dialogue));
   assert.ok(excerpt(verbose).includes('지문'));
@@ -220,14 +220,15 @@ test('긴 지문 뒤 대사를 앞세우며 지문 꼬리를 보존하고, 최�
   assert.equal(excerpt({ ...verbose, dialogue: '' }).length <= 180, true);
   const make = (speaker, v) => selectScene('room', reconcileScene(null, snapshot([user, { ...verbose, speaker, contentDigest: v }])), speaker, []);
   let state = createEmptyRoomState('room');
-  for (const [speaker, v] of [[owner, 'v1'], [owner, 'v2'], [partner, 'v3'], [owner, 'v4'], [owner, 'v5'], [owner, 'v6'], [owner, 'v7']]) {
+  const seq = [[owner, 'v1'], [owner, 'v2'], [partner, 'v3'], [owner, 'v4'], [owner, 'v5'], [owner, 'v6'], [owner, 'v7'], [owner, 'v8'], [owner, 'v9'], [owner, 'v10'], [owner, 'v11'], [owner, 'v12'], [owner, 'v13']];
+  for (const [speaker, v] of seq) {
     const raw = fixture();
     for (const tab of ['zpt', 'secret', 'memo']) raw[tab][0].title += v;
     state = applyNewPeek(state, await make(speaker, v), validatePhoneOutput(raw, input));
   }
-  assert.equal(state.history.length, 6);
-  assert.equal(Object.keys(state.entries).length, 24);
-  assert.deepEqual(recentTitles(state, owner), ['표정 관리v7', '매듭 보강하는 법v7', '김 비서', '비 그치고 나면v7', '표정 관리v6', '매듭 보강하는 법v6']);
+  assert.equal(state.history.length, 12);
+  assert.equal(Object.keys(state.entries).length, 48);
+  assert.deepEqual(recentTitles(state, owner), ['표정 관리v13', '매듭 보강하는 법v13', '김 비서', '비 그치고 나면v13', '표정 관리v12', '매듭 보강하는 법v12']);
   assert.equal(recentTitles(state, partner)[0], '표정 관리v3');
 });
 
@@ -1151,5 +1152,30 @@ test('딱딱한 2~3글자 액션 라벨(모른척·도발·압박)은 자연스�
   ];
   const res = validatePhoneOutput(raw, input);
   assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['모른 척 떠보기', '가볍게 도발하기', '빈틈 압박하기']);
+});
+
+test('ZPT 6턴(3왕복) 대화를 허용하고, 시크릿 3번째 탭에 closedTab을 부여하며, 메모 2개 모두 잠기면 1개를 자동 해제한다', () => {
+  const raw = fixture();
+  raw.zpt[0].turns = [
+    ...raw.zpt[0].turns,
+    { role: 'owner', text: '아니 그런 뜻 아닌데 됐어 그만 말해' },
+    { role: 'zpt', text: '괜히 예민하게 받아들여지셨다면 잠시 숨을 고르시는 것도 방법이에요. 굳이 억지로 감정을 누르기보다 편한 시점에 다시 정리해 보세요.' }
+  ];
+  raw.secret = [
+    raw.secret[0],
+    { ...raw.secret[0], title: '지하철 막차 시간표', body: '막차 시간은 노선마다 다릅니다.', postTitle: '서울 막차 정리' },
+    { ...raw.secret[0], title: '위치공유 알림 끄는 법', body: '실시간 공유 알림은 기본 활성화되어 있습니다.', postTitle: '위치공유 설정 가이드' }
+  ];
+  raw.memo = [
+    { ...raw.memo[0], locked: true },
+    { ...raw.memo[0], title: '절대 들키면 안 되는 계획', body: '~~저녁 약속 취소~~\n18:30 도서실 창가 대기', locked: true }
+  ];
+  const res = validatePhoneOutput(raw, input);
+  assert.equal(res.zpt[0].turns.length, 6, '6턴(3왕복) ZPT 대화가 통과한다');
+  assert.equal(res.secret.length, 3);
+  assert.equal(res.secret[0].closedTab, false);
+  assert.equal(res.secret[2].closedTab, true, '3번째 시크릿 탭은 방금 닫은 탭으로 표시된다');
+  assert.equal(res.memo[0].locked, false, '메모 2개가 모두 잠기면 최소 1개는 일반 메모로 열린다');
+  assert.equal(res.memo[1].locked, true, '비밀 메모 1개는 잠금 상태를 유지한다');
 });
 

@@ -78,6 +78,8 @@
   const seenReplies = new Map(); // roomId -> Set(답장 키)
   const seenApps = new Map(); // roomId:speaker:editionId -> Set(appId)
   const capturedEntries = new Map(); // roomId -> Set(entryId)
+  const restoredTabs = new Map(); // roomId -> Set(복원된 닫힌 시크릿 탭 entryId)
+  const unlockedMemos = new Map(); // roomId -> Set(잠금 해제된 메모 entryId)
   let scrollMem = {};
   let lastViewKey = '';
   let enterCls = '';
@@ -199,6 +201,26 @@
 
   function isEntryCaptured(entryId) {
     return Boolean(ui.roomId && entryId && capturedEntries.get(ui.roomId)?.has(entryId));
+  }
+
+  function markTabRestored(entryId) {
+    if (!ui.roomId || !entryId) return;
+    if (!restoredTabs.has(ui.roomId)) restoredTabs.set(ui.roomId, new Set());
+    restoredTabs.get(ui.roomId).add(entryId);
+  }
+
+  function isTabRestored(entryId) {
+    return Boolean(ui.roomId && entryId && restoredTabs.get(ui.roomId)?.has(entryId));
+  }
+
+  function markMemoUnlocked(entryId) {
+    if (!ui.roomId || !entryId) return;
+    if (!unlockedMemos.has(ui.roomId)) unlockedMemos.set(ui.roomId, new Set());
+    unlockedMemos.get(ui.roomId).add(entryId);
+  }
+
+  function isMemoUnlocked(entryId) {
+    return Boolean(ui.roomId && entryId && unlockedMemos.get(ui.roomId)?.has(entryId));
   }
 
   function measureSpace() {
@@ -573,7 +595,9 @@
     speakerList,
     patternForRoom,
     captureAccent,
-    normalHistoryList
+    normalHistoryList,
+    isTabRestored,
+    isMemoUnlocked
   });
 
   function viewKey() {
@@ -1237,6 +1261,23 @@
     }
     if (action === 'zr-history-item') {
       showMiniToast('예전 일반 검색 기록이에요 · 시크릿 탭에서 단서를 확인해 보세요');
+      return;
+    }
+    if (action === 'restore-closed-tab' && dataset.entry) {
+      const entry = findEntry(dataset.entry);
+      if (!entry) return;
+      markTabRestored(entry.entryId);
+      ui.sel.secret = entry.entryId;
+      render();
+      showMiniToast('방금 닫은 시크릿 탭을 복원했어요', { tone: 'vio' });
+      return;
+    }
+    if (action === 'unlock-memo' && dataset.entry) {
+      const entry = findEntry(dataset.entry);
+      if (!entry) return;
+      markMemoUnlocked(entry.entryId);
+      render();
+      showMiniToast('잠긴 메모를 열었어요', { tone: 'vio' });
       return;
     }
     if (action === 'open-entry') {

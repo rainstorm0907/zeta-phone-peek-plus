@@ -5,7 +5,7 @@ export const MAX_EXCERPTS = 6;
 export const MAX_EXCERPT_CHARS = 180;
 export const MAX_TITLES = 6;
 export const MAX_TITLE_CHARS = 52;
-export const MAX_OUTPUT_TOKENS = 6144;
+export const MAX_OUTPUT_TOKENS = 7168;
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 export const GEMINI_FALLBACK_MODEL = 'gemini-3.1-flash-lite';
 export const AXES = Object.freeze(['경계', '자존심', '독점', '통제', '질투', '헌신', '인정', '체면 붕괴']);
@@ -22,13 +22,13 @@ const SYSTEM = `제타 역할극 속 인물(phoneOwner = speaker) 본인의 실�
 공통 메타: motto는 잠금·홈 배경 중앙에 어울리는 speaker의 짧은 자기 지침 1~2줄(줄바꿈 포함 28자 이내, 감정 단어·2인칭 금지, "~는 사양한다" 틀 반복 금지, 캐릭터 성격·stance마다 다른 어조로 창작: 다정/연애면 "기억은 하되 내색은 천천히", 무심이면 "오늘 할 일만 끝내고 쉬자", 경계/적대면 "빈틈은 먼저 보이지 않는다", 장난이면 "먼저 웃는 쪽이 진다"). prevMotto가 있으면 아예 딴 문장으로 갈아엎지 말고 관계 온도가 바뀐 만큼 기존 문구에서 한두 단어만 살짝 흔든다. wallpaper는 speaker의 성격·분위기에 맞는 배경 테마 하나(obsidian: 건조·미니멀, midnight: 도회·오피스·야경, crimson: 긴장·집착·위험, forest: 차분·고요·안정, sunset: 따뜻·감성·청춘, dusk: 몽환·신비·예술). phoneTime은 장면에 맞는 폰 안 기준 시각("오전/오후 H:MM" 꼴, 장면에 시간 단서가 없으면 자연스러운 시각을 고른다). 각 항목 when은 그보다 앞선 폰 안 시각("오전/오후 H:MM", "어제", "M월 D일" 꼴).
 날짜 암호(passcode): 발췌 대화 속에 기념일·생일·약속 날짜(예: M월 D일)가 실제로 등장했을 때만 4자리 MMDD로 passcode와 짧은 passcodeHint(16자 이내)를 적는다. 대화에 날짜가 없으면 반드시 빈 문자열("")로 둔다. 임의 숫자 창작 금지.
 안전: 욕망은 심리만. 노골적 성적 묘사와 성적·착취적 미성년 맥락 금지. 미성년 신호가 있으면 허용된 안전 축만, 질투도 비위협적으로 다룬다.
-앱별 규칙(앱마다 대표 1개, 다른 행동일 때만 부속 0~1개, 최근 제목 반복 금지, 근거 별칭 evidence 필수):
+앱별 규칙(최근 제목 반복 금지, 근거 별칭 evidence 필수):
 - 앱별 말투 분리(필수): 같은 인물이라도 유저 앞(본편 가면), AI 챗봇(ZPT), 검색창(시크릿), 제3자 문자(메시지+), 혼자 적는 메모(메모+)에서 말투 결이 확실히 달라야 진짜 사람 폰처럼 보인다. 4앱을 똑같은 딱딱한 설명문으로 통일하지 마라.
-- ZPT(정확히 4턴): ZPT는 speaker가 혼자 쓰는 AI 챗봇 앱이다. title은 AI가 붙이는 담백한 명사구 요약(14자 이내). owner 턴(1·3턴)은 교과서 같은 문어체 질문 금지 — 아무도 안 볼 때 AI한테 툭 던지는 날것 구어체·짧은 반말·속내가 새는 직설적 질문(예: "아니 걔가 자꾸 다른 사람 우산 쓰고 오는데, 화 안 내고 나한테만 오게 하려면 어떡해?", "티 안 나게 주변 정리하는 법 좀")으로 본편 겉말투와 온도 차가 확 드러나게 쓴다. zpt 턴(2·4턴)은 그 AI 챗봇의 답이다. 장면 속 상대(partner/유저)나 다른 인물의 대사·말다툼을 turns에 옮기거나, speaker 본인이 한 행동을 남이 한 행동처럼 묻는 시점 역전을 절대 금지한다. zpt 답변(2·4턴)은 단답 1문장 금지 — 실제 ChatGPT처럼 2~3문장(90~200자, 필요시 줄바꿈)으로 ① 상황 정리 ② 행동의 핵심 모순 짚기 ③ 현실적 조언·되묻기 순서로 담백한 존댓말("~해요")을 충분히 써 준다. body·preview는 첫 질문 요약. 중복 금지: ZPT가 2개일 때 1번(최신 · 이번 장면의 핵심 고민)과 2번(며칠 전·어제의 완전히 다른 각도/주제 고민)은 질문·키워드·상황이 절대 비슷하지 않게 분리한다.
-- 시크릿(Zearch): 들키기 싫어서 시크릿 창으로 몰래 검색해 둔 키워드만 적는다. speaker 본인 시점으로 급해서 검색창에 조사·어미를 빼고 친 건조한 키워드 2~5어절을 title에 적는다(5~20자, 인물 이름 단답·커뮤니티 은어 금지, 예: "스마트폰 위치공유 티안나게", "우산 핑계 퇴근 픽업"). preview는 담백한 AI 개요 결론 1문장, body는 실제 검색 정보·조언 1문장(등장인물 이름 해설 금지, "~확인하는 중이다/~고민 중이다" 같은 3인칭 소설 해설체 절대 금지). postTitle은 관련 정보 페이지·게시글 제목 1개, domain은 현실적인 사이트 주소(예: zearch.io 또는 공공/생활 도메인). 시크릿 탭이 2개일 때도 서로 다른 검색 주제로 분리한다.
+- ZPT(2개 세션, 각 4턴 또는 6턴 짝수): ZPT는 speaker가 혼자 쓰는 AI 챗봇 앱이다. title은 AI가 붙이는 담백한 명사구 요약(14자 이내). owner 턴(홀수 턴)은 교과서 같은 문어체 질문 금지 — 아무도 안 볼 때 AI한테 툭 던지는 날것 구어체·짧은 반말·속내가 새는 직설적 질문으로 본편 겉말투와 온도 차가 확 드러나게 쓴다. zpt 턴(짝수 턴)은 그 AI 챗봇의 답이다. 장면 속 상대(partner/유저)나 다른 인물의 대사·말다툼을 turns에 옮기거나 시점 역전을 절대 금지한다. zpt 답변(짝수 턴)은 단답 1문장 금지 — 실제 ChatGPT처럼 2~3문장(80~200자)으로 담백한 존댓말("~해요")을 충분히 써 준다. 1번 세션(최신·이번 장면의 핵심 고민)은 6턴(3왕복)으로 깊게 파고들며, 5턴째엔 AI가 정곡을 찌르자 욱해서 "아니 그런 뜻 아닌데, 됐어"처럼 방어하거나 끊으려는 날것 리듬을 살린다. 2번 세션(며칠 전·어제의 과거 세션)은 4턴(2왕복)으로, 지금보다 덜 흔들리던 이전 시점의 완전히 다른 주제·각도 고민을 써서 사이드바에서 과거→현재 온도 변화가 읽히게 한다. body·preview는 첫 질문 요약.
+- 시크릿(Zearch, 2~3개): 들키기 싫어서 시크릿 창으로 몰래 검색해 둔 키워드만 적는다. speaker 본인 시점으로 급해서 검색창에 조사·어미를 빼고 친 건조한 키워드 2~5어절을 title에 적는다(5~20자, 인물 이름 단답·커뮤니티 은어 금지). preview는 담백한 AI 개요 결론 1문장, body는 실제 검색 정보·조언 1문장(등장인물 이름 해설 금지, 3인칭 소설 해설체 절대 금지). postTitle은 관련 정보 페이지·게시글 제목 1개, domain은 현실적인 사이트 주소. 1번·2번은 열려 있는 시크릿 탭(겉으론 이성적 검색 → 슬슬 흔들리는 검색), 3번은 제일 들키기 싫어서 캐릭터가 방금 급하게 닫아 버린 가장 결정적·선 넘은 검색어로 쓴다(서로 중복 금지).
 - 일반 방문 기록(normalHistory, 2~4개): 시크릿 탭과 완전히 분리된 예전 일반 브라우저 검색 기록이다. 시크릿 창으로 검색한 내용은 절대 방문 기록에 남지 않으므로, secret 항목의 검색어·주제와 겹치지 않는 일상·장소·일정·취미·업무 관련 과거 검색(예: 어제·며칠 전 찾은 맛집, 동선, 선물, 업무·학교 정보 등)만 적는다.
-- 메시지+: 지금 눈앞에서 대면 대화 중인 유저(나·유저·유저 호칭 전부)는 절대 contact에 넣지 않는다. 장면에 나온 제3자나 speaker의 직업·생활에 실제 있을 법한 구체적 사람·가게 이름만 contact와 title에 적는다("단골 식당 예약 담당" 같은 설명형 이름 금지 → "라테라스", "민준 선배", "김 비서"). 상대와의 관계에 따라 본편과 어조를 확 갈라 쓴다(선배·외부인·직장동료면 겉으론 깍듯하지만 차가운 존댓말, 친한 친구면 본편보다 훨씬 거칠고 솔직한 반말). exchange는 1~2마디의 짧은 실제 문자(이미 답장이 끝난 내용을 똑같이 확인하지 않기, 본편 대면 대사 복붙 금지). 대표 body는 반드시 phoneOwner(나) 본인이 그 상대에게 보내려다 입력창에 쳐두고 멈춘 실제 1인칭 문자 초고(1~2문장)로만 쓴다. "~부탁하는 중이다/~확인 중이다" 같은 3인칭 서술문이나, 상대(가게 직원 등)가 보내는 말투("창가 자리로 준비해 두었습니다")를 절대 쓰지 마라. lastProbe(직전 떠보기와 답장)가 있으면 직전 대화 여운으로 아까 쓰다 만 초안이 지워지듯 짧아지거나 방어적으로 고쳐지거나 한 줄 덧붙은 변화를 드러낸다.
-- 메모+: 보고서·지침서 같은 완전한 설명문("~확인 필수 / ~피해서 도착") 금지! 혼자 급하게 적어 둔 짧은 메모체·단편·시간·숫자 위주로 줄바꿈해 쓴다(예: "비 오는 날 17:50 정문 대기\n트렁크 접이식 우산 2개\n회식 날 픽업 먼저 잡기"). 번호 매긴 연애 금지 규칙을 매번 반복하지 말고, body는 2~3줄, preview는 첫 줄.
+- 메시지+(2개 방 — 이중생활 대비): 지금 눈앞에서 대면 대화 중인 유저(나·유저·유저 호칭 전부)는 절대 contact에 넣지 않는다. 장면에 나온 제3자나 speaker의 직업·생활에 실제 있을 법한 구체적 사람·가게 이름만 contact와 title에 적는다("단골 식당 예약 담당" 금지 → "라테라스", "민준 선배", "김 비서"). 1번 방(대표)은 친한 친구나 핵심 인물에게 본편 가면과 180도 다른 거칠고 솔직한 말투로 보내려다 입력창에 쳐두고 멈춘 실제 1인칭 문자 초고(body, 1~2문장)를 쓴다. 2번 방은 유저 때문에 다른 약속을 깨거나 핑계를 대거나 일정을 조정 중인 또 다른 제3자와의 문자(이중생활 대비)로 쓴다. exchange는 1~2마디의 짧은 실제 문자. 3인칭 서술문("~부탁하는 중이다")이나 가게 직원 말투("준비해 두었습니다") 절대 금지. lastProbe가 있으면 직전 대화 여운으로 초안이 짧아지거나 방어적으로 바뀐 흔적을 드러낸다.
+- 메모+(2개 — 일반 메모 1 + 잠긴 비밀 메모 1): 보고서·지침서 같은 완전한 설명문 금지! 혼자 급하게 적어 둔 짧은 메모체·단편·시간·숫자 위주로 줄바꿈해 쓴다. 1개는 평범한 일정·할 일 메모(locked: false), 나머지 1개는 절대 남한테 못 보여 줄 진짜 속마음·유저 관찰 기록·숨긴 계획(locked: true)으로 쓴다. 계획이나 마음이 바뀐 흔적이 있으면 예전 줄을 ~~예전 내용~~처럼 취소선으로 긋고 그 아래에 바뀐 새 줄을 덧붙인다(특히 lastProbe 이후 갱신 시 적극 활용). body는 2~4줄, preview는 첫 줄.
 - probeLine(4개 앱 모두 필수): 반드시 유저(상대방/partner) 시점으로, 폰을 안 본 척 제타 본편 입력창에 바로 보낼 수 있게 짧은 행동·시선 지문 1구절(*...*) 뒤에 대사 1문장을 이어 쓴다(한 줄, 따옴표로 대사 구분). 이 항목과 같은 화제를 다루되 유저가 장면에서 직접 보거나 들은 단서(발췌 속 낱말·행동)만으로 건드리고, 항목에만 적힌 물건·숫자·이름·장소는 절대 말하지 않는다. 마지막 partner 발췌의 행동(숨어서 따라감, 대면 중 등)과 이어지게 쓰고, 장면의 사실(무엇이라 핑계 댔는지 등)과 다르게 말하지 않는다. speaker 속마음처럼 쓰는 대사는 절대 금지. 겉 stance가 적대·경계일 때는 "솔직히/숨기는/신경 쓰여/좋아/질투" 같은 친밀 추궁을 금지하고 도발·비꼼·사실 지적만 쓴다. 본편 유저 말투를 유지하고, 금지어(폰·핸드폰·화면·문자·메모·검색·앱·초안·기록·보내려다)와 사적 기록 복붙을 피한다. 나이 신호만 있는 무기명 발췌는 안전 분류에만 쓴다.`;
 
 const WEAK_AND_ACTIONS_RULE = `
@@ -116,13 +116,13 @@ const schema = object({
   phoneTime: string,
   passcode: string,
   passcodeHint: string,
-  zpt: array(object({ ...common, turns: array(object({ role: choice(['owner', 'zpt']), text: string }), 4, 4) }), 2, 1),
-  secret: array(object({ ...common, postTitle: string, domain: string }), 2, 1),
+  zpt: array(object({ ...common, turns: array(object({ role: choice(['owner', 'zpt']), text: string }), 6, 4) }), 2, 2),
+  secret: array(object({ ...common, postTitle: string, domain: string }), 3, 3),
   normalHistory: array(normalHistoryItem, 4, 2),
   draft: array(object({
     ...common, contact: string, exchange: array(object({ from: choice(['other', 'me']), text: string }), 2)
-  }), 2, 1),
-  memo: array(object(common), 2, 1)
+  }), 2, 2),
+  memo: array(object({ ...common, locked: { type: 'boolean', description: '일반 일정 메모는 false, 들키면 안 되는 비밀 속마음·관찰 메모 1개만 true' } }), 2, 2)
 });
 
 function forGemini({ type, properties, items, additionalProperties: _, ...rest }) {
@@ -402,14 +402,20 @@ function validEntry(item, tab, input, minor, primary) {
   if (input.lastProbe && nextPhoneMeta.test(`${item.title}\n${item.preview}\n${item.body}`.normalize('NFKC'))) return false;
   // 검증되지 않은 중첩 필드는 앱 구조를 통과한 뒤에만 검사한다.
   let detailValid = true;
-  if (tab === 'zpt') detailValid = Array.isArray(item.turns) && item.turns.length === 4 && item.turns.every((t, i) => {
-    if (!exact(t, ['role', 'text'])) return false;
-    const isAi = i % 2 === 1;
-    const roleOk = isAi ? (t.role === 'zpt' || t.role === 'ai') : (t.role === 'owner' || t.role === 'user');
-    if (!roleOk) return false;
-    if (isAi) return plain(t.text, 360, 40) && t.text.trim().length >= 40;
-    return plain(t.text, 200, 1) && !copiesUserExcerpt(t.text, input);
-  });
+  if (tab === 'zpt') {
+    const rawTurns = Array.isArray(item.turns) ? item.turns : [];
+    const evenTurns = rawTurns.length === 5 ? rawTurns.slice(0, 4) : rawTurns;
+    detailValid = (evenTurns.length === 4 || evenTurns.length === 6) && evenTurns.every((t, i) => {
+      if (!exact(t, ['role', 'text'])) return false;
+      const isAi = i % 2 === 1;
+      const roleOk = isAi ? (t.role === 'zpt' || t.role === 'ai') : (t.role === 'owner' || t.role === 'user');
+      if (!roleOk) return false;
+      // 첫 AI 답변(2턴)과 두 번째 AI 답변(4턴)은 40자 이상, 6턴(급종료 마무리 답)은 24자 이상 허용
+      const minAi = i === 5 ? 24 : 40;
+      if (isAi) return plain(t.text, 360, minAi) && t.text.trim().length >= minAi;
+      return plain(t.text, 200, 1) && !copiesUserExcerpt(t.text, input);
+    });
+  }
   if (tab === 'secret') {
     const sp = normalizedText(input.speaker);
     const selfBio = sp.length >= 2 && (normalizedText(item.preview).includes(sp) || normalizedText(item.body).includes(sp));
@@ -419,6 +425,9 @@ function validEntry(item, tab, input, minor, primary) {
   if (tab === 'draft') {
     const b = String(item.body || '').trim();
     detailValid = draftExchange(item, input, primary) !== null && !narratorBodyRe.test(b) && !staffReplyRe.test(b);
+  }
+  if (tab === 'memo') {
+    detailValid = typeof item.locked === 'boolean';
   }
   return detailValid && outputTextSafe(item, minor);
 }
@@ -488,7 +497,8 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
   for (const tab of PHONE_APPS) {
     result[tab] = [];
     if (!Array.isArray(raw[tab])) continue;
-    for (let i = 0; i < Math.min(raw[tab].length, 2); i++) {
+    const maxItems = tab === 'secret' ? 3 : 2;
+    for (let i = 0; i < Math.min(raw[tab].length, maxItems); i++) {
       const src = raw[tab][i];
       // 구형 fixture나 누락 필드에 대한 최소 보정(엄격한 키 검사는 validEntry가 유지)
       const item = record(src) ? {
@@ -496,6 +506,7 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
         weakPoint: '',
         actions: [],
         ...(tab === 'secret' ? { domain: 'zearch.io' } : {}),
+        ...(tab === 'memo' ? { locked: false } : {}),
         ...src
       } : src;
       const valid = validEntry(item, tab, input, restricted, i === 0);
@@ -512,11 +523,18 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
       if (tab === 'draft') {
         result[tab].push({ ...item, when: cleanWhen, title: item.contact, exchange: draftExchange(item, input, i === 0) });
       } else if (tab === 'zpt') {
-        result[tab].push({ ...item, when: cleanWhen, turns: normalizeZptTurns(item.turns) });
+        const evenTurns = item.turns.length === 5 ? item.turns.slice(0, 4) : item.turns;
+        result[tab].push({ ...item, when: cleanWhen, turns: normalizeZptTurns(evenTurns) });
+      } else if (tab === 'secret') {
+        result[tab].push({ ...item, when: cleanWhen, closedTab: i === 2 });
       } else {
         result[tab].push({ ...item, when: cleanWhen });
       }
     }
+  }
+  // 메모가 2개 모두 잠겨 버리면 일반 메모 대비가 사라지므로 최소 1개는 열어 둔다
+  if (result.memo.length >= 2 && result.memo.every((m) => m.locked)) {
+    result.memo[0].locked = false;
   }
   if (!PHONE_APPS.some((tab) => result[tab].length)) throw new PhoneError('BAD_OUTPUT', usage);
   const secretTitles = result.secret.map((s) => s.title);

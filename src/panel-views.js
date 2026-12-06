@@ -45,7 +45,9 @@
       speakerList,
       patternForRoom,
       captureAccent,
-      normalHistoryList
+      normalHistoryList,
+      isTabRestored,
+      isMemoUnlocked
     } = ctx;
 
   const WP_AUTO = ['midnight', 'crimson', 'forest', 'dusk', 'sunset', 'obsidian'];
@@ -444,7 +446,9 @@
 
   function renderSecretApp(entry, list) {
     const openTabs = list.filter((e) => e.current);
-    const visibleTabs = openTabs.length ? openTabs : list.slice(0, 2);
+    const baseTabs = openTabs.length ? openTabs : list.slice(0, 2);
+    const closedPool = baseTabs.filter((e) => e.closedTab && !isTabRestored(e.entryId));
+    const visibleTabs = baseTabs.filter((e) => !(e.closedTab && !isTabRestored(e.entryId)));
     const normHist = normalHistoryList();
 
     if (ui.secretView === 'detail' || ui.detail.secret) {
@@ -540,12 +544,13 @@
         <div class="chr-grid">
           ${visibleTabs.map((e) => {
             const sn = String(e.body || '').trim();
+            const isRestored = Boolean(e.closedTab && isTabRestored(e.entryId));
             return `
-            <button class="chr-card ${e.entryId === entry.entryId ? 'active' : ''}" data-action="open-entry" data-from="tabs" data-entry="${esc(e.entryId)}">
+            <button class="chr-card ${e.entryId === entry.entryId ? 'active' : ''}${isRestored ? ' restored' : ''}" data-action="open-entry" data-from="tabs" data-entry="${esc(e.entryId)}">
               <div class="chr-card-hd">
                 <span class="chr-card-ic">${G.mask}</span>
                 <span class="chr-card-t">${esc(e.title)}</span>
-                <span class="chr-card-x" aria-hidden="true">${G.closeX}</span>
+                ${isRestored ? '<span class="chr-rest-tag">복원됨</span>' : `<span class="chr-card-x" aria-hidden="true">${G.closeX}</span>`}
               </div>
               <div class="chr-card-bd">
                 <div class="chr-mini-top">
@@ -567,7 +572,9 @@
         </div>
       </div>
       <div class="chr-foot-clean">
-        <span class="chr-inc-note">${G.mask}<span>시크릿 탭 ${visibleTabs.length}개 · 방문 기록에 남지 않음</span></span>
+        ${closedPool.length
+          ? `<button class="chr-restore-btn" data-action="restore-closed-tab" data-entry="${esc(closedPool[0].entryId)}">${G.refresh}<span>방금 닫은 탭 ${closedPool.length}개 다시 열기</span></button>`
+          : `<span class="chr-inc-note">${G.mask}<span>시크릿 탭 ${visibleTabs.length}개 · 방문 기록에 남지 않음</span></span>`}
       </div>`;
   }
 
@@ -655,20 +662,30 @@
       </div>`;
   }
 
+  function formatMemoBody(text) {
+    return esc(text)
+      .replace(/~~([^~\n]+)~~/g, '<del class="mm-del">$1</del>')
+      .replace(/\n/g, '<br/>');
+  }
+
   // --- Stage 4D: 메모+ (목록 <-> 본문, 지난 메모도 실제로 열린다) ---
   function renderMemoApp(entry, list) {
     if (!ui.detail.memo) {
       const now = new Date();
       const today = list.filter((e) => e.createdAt && sameDay(new Date(e.createdAt), now));
       const older = list.filter((e) => !today.includes(e));
-      const row = (e) => `
-        <button class="nl-item ${e.entryId === entry.entryId ? 'rep' : ''}" data-action="open-entry" data-entry="${esc(e.entryId)}">
+      const row = (e) => {
+        const isLocked = Boolean(e.locked && !isMemoUnlocked(e.entryId));
+        const previewTxt = isLocked ? '잠겨 있음' : String(e.preview || firstLine(e.body)).replace(/~~/g, '');
+        return `
+        <button class="nl-item ${e.entryId === entry.entryId ? 'rep' : ''}${isLocked ? ' locked' : ''}" data-action="open-entry" data-entry="${esc(e.entryId)}">
           <div class="nl-it-top">
-            <span class="nl-it-t">${esc(e.title)}</span>
+            <span class="nl-it-t">${isLocked ? `<i class="nl-lock-ic">${G.lock}</i>` : ''}${esc(e.title)}</span>
             ${e.entryId === entry.entryId ? '<span class="nl-dot"></span>' : ''}
           </div>
-          <div class="nl-it-sub"><b>${esc(whenOf(e))}</b><span>${esc(e.preview || firstLine(e.body))}</span></div>
+          <div class="nl-it-sub"><b>${esc(whenOf(e))}</b><span>${esc(previewTxt)}</span></div>
         </button>`;
+      };
       return `
         <div class="ios-bar">
           <button class="gl-cir" data-action="to-home" title="홈으로" aria-label="홈으로">${G.back}</button>
@@ -688,6 +705,7 @@
         </div>`;
     }
 
+    const isLocked = Boolean(entry.locked && !isMemoUnlocked(entry.entryId));
     return `
       <div class="ios-bar">
         <button class="gl-cir nl-back-gold" data-action="close-detail" title="메모 목록" aria-label="메모 목록">${G.back}</button>
@@ -697,11 +715,18 @@
           <span class="gl-seg">${G.dots}</span>
         </div>
       </div>
-      <div class="ap-scroll mm-scroll" data-scroll="main">
-        <div class="mm-date">${esc(whenOf(entry) || stampOf(entry.createdAt))}</div>
-        <div class="mm-title">${esc(entry.title)}</div>
-        <div class="mm-body">${br(entry.body)}</div>
-      </div>
+      ${isLocked ? `
+        <div class="mm-lock-view">
+          <div class="mm-lock-badge">${G.lockBig}</div>
+          <div class="mm-lock-t">이 메모는 잠겨 있습니다</div>
+          <div class="mm-lock-s">방금 푼 잠금으로 숨겨 둔 내용을 볼 수 있어요</div>
+          <button class="mm-unlock-btn" data-action="unlock-memo" data-entry="${esc(entry.entryId)}">메모 잠금 해제</button>
+        </div>` : `
+        <div class="ap-scroll mm-scroll" data-scroll="main">
+          <div class="mm-date">${esc(whenOf(entry) || stampOf(entry.createdAt))}</div>
+          <div class="mm-title">${entry.locked ? `<i class="nl-lock-ic open">${G.lockOpen}</i>` : ''}${esc(entry.title)}</div>
+          <div class="mm-body">${formatMemoBody(entry.body)}</div>
+        </div>`}
       <div class="mm-foot" aria-hidden="true">
         <div class="gl-pill mm-tools">
           <span class="gl-seg">${G.checklist}</span>
@@ -732,6 +757,7 @@
     const inDetail = ui.activeApp === 'zpt'
       || (ui.activeApp === 'secret' ? ui.secretView === 'detail' : Boolean(ui.detail[ui.activeApp]));
     if (!inDetail) return false;
+    if (entry.app === 'memo' && entry.locked && !isMemoUnlocked(entry.entryId)) return false;
     const latestPeekId = latestOwnerEdition()?.peekId || null;
     const isFresh = Boolean(entry.current || (latestPeekId && entry.peekId === latestPeekId));
     if (!isFresh) return false;

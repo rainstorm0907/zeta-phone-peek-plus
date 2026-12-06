@@ -1272,4 +1272,41 @@ globalThis.__ZDP_STYLES__ = `
       transition: transform .19s cubic-bezier(.16, 1, .3, 1), opacity .14s ease;
     }
     .c-full-frame.snap { opacity: 1; transform: scale(0.93); }
+    .chr-restore-btn {
+      height: 34px; padding: 0 14px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(124,103,255,.18); border: 1px solid rgba(167,153,255,.48);
+      color: #e4ddff; font-size: 12px; font-weight: 600;
+      box-shadow: 0 6px 18px rgba(103,40,255,.28);
+      transition: background .14s, transform .12s;
+    }
+    .chr-restore-btn:hover { background: rgba(124,103,255,.32); transform: translateY(-1px); }
+    .chr-restore-btn svg { width: 13px; height: 13px; }
+    .chr-card.restored { border-color: rgba(167,153,255,.85); box-shadow: 0 8px 24px rgba(103,40,255,.32); animation: snapPop .3s ease-out; }
+    .chr-rest-tag { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(124,103,255,.32); color: #dcd4ff; flex-shrink: 0; }
+    .nl-lock-ic { display: inline-flex; align-items: center; margin-right: 5px; color: #f5c249; vertical-align: -2px; }
+    .nl-lock-ic svg { width: 11px; height: 13px; }
+    .nl-lock-ic svg path, .nl-lock-ic svg rect { fill: #f5c249; stroke: #f5c249; }
+    .nl-lock-ic.open svg path, .nl-lock-ic.open svg rect { fill: none; stroke: #f5c249; }
+    .nl-item.locked .nl-it-sub span { color: #f5c249; opacity: .82; font-weight: 500; }
+    .mm-lock-view {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center; gap: 10px;
+    }
+    .mm-lock-badge {
+      width: 58px; height: 58px; border-radius: 50%;
+      background: rgba(245,194,73,.14); border: 1px solid rgba(245,194,73,.34);
+      display: grid; place-items: center; margin-bottom: 4px;
+    }
+    .mm-lock-badge svg rect, .mm-lock-badge svg path { fill: #f5c249; stroke: #f5c249; }
+    .mm-lock-t { font-size: 16px; font-weight: 700; color: #fff; }
+    .mm-lock-s { font-size: 12.5px; color: rgba(255,255,255,.52); max-width: 220px; line-height: 1.5; word-break: keep-all; }
+    .mm-unlock-btn {
+      margin-top: 8px; height: 38px; padding: 0 20px; border-radius: 999px;
+      background: #f5c249; color: #111; font-size: 13.5px; font-weight: 700;
+      box-shadow: 0 8px 20px rgba(245,194,73,.25);
+      transition: transform .12s, filter .12s;
+    }
+    .mm-unlock-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .mm-del { color: rgba(255,255,255,.42); text-decoration: line-through; text-decoration-color: rgba(255,255,255,.55); }
 `;

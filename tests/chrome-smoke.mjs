@@ -135,7 +135,8 @@ function result(n) {
         ? zpt('우산 이야기 1', '우산을 굳이 하나만 챙기면 들키려나?', '기다린 시간을 변명으로 쓰지 않아도 돼요. 우연히 마주친 듯 가볍게 말을 건네는 쪽이 상대도 훨씬 부담 없이 받아들이고 자연스럽게 이어집니다.')
         : zpt(`저녁 약속 ${n}`, `갑자기 저녁 일정 ${n} 취소하면 이상하게 보일까?`, '일정이 바뀌었을 때는 변명을 길게 덧붙이기보다 담백하게 다음 약속을 먼저 제안하는 편이 훨씬 자연스럽게 받아들여져요.')],
     secret: [item(`팔찌 고리 ${n}`, '얇은 고리부터 고정하면 쉽게 풀리지 않는다.', { postTitle: '손목 장식 마감 팁' }),
-      item(`소매 접는 법 ${n}`, '두 번 접으면 낮게 떨어지는 길이가 남는다.', { postTitle: '두꺼운 면 셔츠 접기' })],
+      item(`소매 접는 법 ${n}`, '두 번 접으면 낮게 떨어지는 길이가 남는다.', { postTitle: '두꺼운 면 셔츠 접기' }),
+      item(`급하게 닫은 검색 ${n}`, '실시간 공유 알림은 기본으로 노출된다.', { postTitle: '공유 알림 설정 안내' })],
     normalHistory: [
       { title: '성수동 조용한 카페 추천', domain: 'map.zearch.io', when: '어제' },
       { title: '주말 비 예보 서울', domain: 'weather.zearch.io', when: '2일 전' }
@@ -148,7 +149,7 @@ function result(n) {
       ]
     })],
     memo: [item(`비 그치고 ${n}`, '비가 안 오면 왼팔 소매만 내리지 않기.'),
-      item(`내일 기억 ${n}`, '말을 먼저 걸어오면 약속 잡기.')]
+      item(`내일 기억 ${n}`, '~~원래 약속 취소~~\n말을 먼저 걸어오면 약속 잡기.', { locked: true })]
   };
 }
 
@@ -398,6 +399,10 @@ async function testPhone({ tab, panel, text, has, click, action, frameEval, prov
       assert.equal(await has('.side-cap.on'), true, 'fresh secret detail lights up side button violet');
       await click(action('close-detail'));
       assert.ok(await has(`.chr-card.active[data-entry="${mini.id}"]`));
+      // 3번째 닫힌 시크릿 탭은 버튼으로 복원하기 전엔 숨어 있다가 누르면 카드 그리드에 나타난다
+      assert.equal(await has(action('restore-closed-tab')), true, 'restore closed tab button appears');
+      await click(action('restore-closed-tab'));
+      await until(async () => (await text()).includes('급하게 닫은 검색 3') && await has('.chr-card.restored'), 'closed secret tab restores cleanly');
       // 일반 방문 기록 탭 전환 시 시크릿 검색어는 노출되지 않는다
       await click(action('open-secret-history'));
       await until(async () => (await text()).includes('시크릿 탭에서 검색한 내용은 여기에 저장되지 않아요'), 'incognito history separation notice');
@@ -410,6 +415,15 @@ async function testPhone({ tab, panel, text, has, click, action, frameEval, prov
       assert.equal(await has('.ios-kbd'), app === 'draft');
       assert.equal(await has('.side-cap.on'), true, `fresh ${app} detail lights up side button violet`);
       await click(action('close-detail'));
+      if (app === 'memo') {
+        assert.match(await text(), /잠겨 있음/u, 'locked memo hides preview in list');
+        await click('.nl-item.locked');
+        await until(() => has(action('unlock-memo')), 'locked memo shows unlock gate');
+        assert.equal(await has('.side-cap.on'), false, 'locked memo cannot highlight capture before unlock');
+        await click(action('unlock-memo'));
+        await until(() => has('.mm-del'), 'unlocked memo reveals body with strikethrough line');
+        await click(action('close-detail'));
+      }
     }
     await click(action('to-home'));
     assert.equal(await has(`${action('open-app')}[data-app="${app}"] .ndot`), false, `opening ${app} clears its red dot`);

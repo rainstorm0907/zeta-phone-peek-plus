@@ -5,7 +5,7 @@ const SCENE_KEY = 'scene_p0:';
 const PROBE_KEY = 'probe_p0:';
 const SETTINGS_KEY = 'settings_v1';
 const SCENE_TURNS = 8;
-const EDITION_LIMIT = 6;
+const EDITION_LIMIT = 12;
 const PROBE_LIMIT = 6;
 export const REFRESH_MIN_TURNS = 3;
 
