@@ -808,7 +808,7 @@ test('각 앱 항목의 급소(weakPoint)와 3갈래 상황 행동(actions)을 �
   const res = validatePhoneOutput(raw, input);
   assert.equal(res.memo[0].weakPoint, '20분 뒤 스튜디오 일정 때문에 자리를 빨리 끝내고 싶어 함');
   assert.equal(res.memo[0].actions.length, 2);
-  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['안 들키게 안부', '정면으로 묻기']);
+  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['안부', '묻기']);
 });
 
 test('시점이 뒤집혀 캐릭터가 유저 이름을 부르는 행동 대사는 차단하고 유저 시점 대사만 남긴다', () => {
@@ -826,7 +826,7 @@ test('시점이 뒤집혀 캐릭터가 유저 이름을 부르는 행동 대사�
     { label: '장난', line: '*우산을 살짝 기울이며* "비 더 오기 전에 커피나 한잔 살까?"' }
   ];
   const res = validatePhoneOutput(raw, inp);
-  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['은근히 떠보기', '장난으로 흔들기']);
+  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['떠보기', '장난']);
 });
 
 test('메시지+ 초고와 시크릿 요약에 3인칭 해설체(~하는 중이다)나 가게 직원 말투가 섞이면 차단한다', () => {
@@ -1071,8 +1071,8 @@ test('액션 버튼 라벨에 메모·초안·문자·검색어·폰 등 앱 메
     { label: '정곡 찌르기', line: '*눈을 맞추며* "팔찌 왜 계속 만져?"' }
   ];
   const res = validatePhoneOutput(raw, input);
-  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['은근히 떠보기']);
-  assert.deepEqual(res.draft[0].actions.map((a) => a.label), ['정곡 찌르기']);
+  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['떠보기']);
+  assert.deepEqual(res.draft[0].actions.map((a) => a.label), ['정곡']);
 });
 
 test('Worker는 업스트림 공급자 오류 본문을 운영 로그에 남기지 않는다', async (t) => {
@@ -1143,15 +1143,36 @@ test('ZPT 부속 항목이 대표 항목과 제목이 비슷하면 중복을 걸
   );
 });
 
-test('딱딱한 2~3글자 액션 라벨(모른척·도발·압박)은 자연스러운 한국어 행동 구절로 정규화된다', () => {
+test('긴 구절이나 억지 단답 액션 라벨은 보조설명 없는 한 단어 행동명사로 압축되고 중복을 피한다', () => {
   const raw = fixture();
   raw.memo[0].actions = [
-    { label: '모른척', line: '*가볍게 웃으며* "아까부터 소매만 자꾸 만지네. 무슨 일 있어?"' },
-    { label: '도발', line: '*고개를 갸웃하며* "그렇게 싫어하면서 왜 자꾸 내 쪽을 봐?"' },
-    { label: '압박', line: '*한 걸음 다가서며* "비 더 오기 전에 그냥 바로 대답해 봐."' }
+    { label: '은근히 떠보기', line: '*가볍게 웃으며* "아까부터 소매만 자꾸 만지네. 무슨 일 있어?"' },
+    { label: '정곡 찔러보기', line: '*고개를 갸웃하며* "그렇게 싫어하면서 왜 자꾸 내 쪽을 봐?"' },
+    { label: '빈틈 압박하기', line: '*한 걸음 다가서며* "비 더 오기 전에 그냥 바로 대답해 봐."' }
   ];
   const res = validatePhoneOutput(raw, input);
-  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['모른 척 떠보기', '가볍게 도발하기', '빈틈 압박하기']);
+  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['떠보기', '정곡', '압박']);
+});
+
+test('적어둔·써둔·잠가둔 같은 메모 기록 암시 대사는 차단되고, 후속 갱신(recentTitles 있음)은 ZPT를 1개만 요청·유지한다', () => {
+  const raw = fixture();
+  raw.memo[0].actions = [
+    { label: '추궁', line: '*눈을 맞추며* "설마 내 얘기 적어둔 건 아니지?"' },
+    { label: '압박', line: '*시선을 고정하며* "아까부터 뭘 그렇게 써둔 거야?"' },
+    { label: '떠보기', line: '*가볍게 웃으며* "아까부터 소매만 자꾸 만지네. 무슨 일 있어?"' }
+  ];
+  const res1 = validatePhoneOutput(raw, input);
+  assert.deepEqual(res1.memo[0].actions.map((a) => a.label), ['떠보기'], '적어둔/써둔 누설 대사는 차단된다');
+
+  const followInput = { ...input, recentTitles: ['이전 고민'] };
+  const gReq = geminiRequest(followInput);
+  const oReq = openaiRequest(followInput);
+  assert.equal(gReq.generationConfig.responseSchema.properties.zpt.maxItems, 1, '후속 Gemini 요청은 ZPT 1개만 요구한다');
+  assert.equal(oReq.response_format.json_schema.schema.properties.zpt.maxItems, 1, '후속 OpenAI 요청은 ZPT 1개만 요구한다');
+  const rawFollow = fixture();
+  rawFollow.zpt.push({ ...rawFollow.zpt[0], title: '또 다른 고민', body: '다른 질문 본문입니다.' });
+  const resFollow = validatePhoneOutput(rawFollow, followInput);
+  assert.equal(resFollow.zpt.length, 1, '후속 갱신 결과는 ZPT 1개만 유지한다');
 });
 
 test('ZPT 6턴(3왕복) 대화를 허용하고, 시크릿 3번째 탭에 closedTab을 부여하며, 메모 2개 모두 잠기면 1개를 자동 해제한다', () => {
@@ -1192,7 +1213,7 @@ test('메시지+ 액션 대사가 제3자(contact)에게 말을 걸거나 본편
     { label: '가볍게 확인하기', line: '*우산을 접으며* "오늘 방과후에 따로 약속 있는 거 아니었어?"' }
   ];
   const res = validatePhoneOutput(raw, input);
-  assert.deepEqual(res.draft[0].actions.map((a) => a.label), ['가볍게 확인하기']);
+  assert.deepEqual(res.draft[0].actions.map((a) => a.label), ['확인']);
 });
 
 test('Worker 1차 검증 결과를 클라이언트 2차 검증에 그대로 통과시켜도 시크릿·닫힌 탭·일반 기록·잠긴 메모·6턴 ZPT가 모두 보존된다', () => {

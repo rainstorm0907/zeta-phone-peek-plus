@@ -757,17 +757,14 @@
     return `메모 · ${entry.title}`;
   }
 
-  // --- 폰 안쪽 왼쪽 사이드 캡처 버튼 (평소 회색, 새 미캡처 단서 본문일 때만 보라 점등) ---
+  // --- 폰 안쪽 왼쪽 사이드 캡처 버튼 (찍을 수 있는 본문 화면이면 항상 보라, 목록·완료 항목은 회색) ---
   function isSideCapHot(entry) {
     if (!entry) return false;
     const inDetail = ui.activeApp === 'zpt'
       || (ui.activeApp === 'secret' ? ui.secretView === 'detail' : Boolean(ui.detail[ui.activeApp]));
     if (!inDetail) return false;
     if (entry.app === 'memo' && entry.locked && !isMemoUnlocked(entry.entryId)) return false;
-    const latestPeekId = latestOwnerEdition()?.peekId || null;
-    const isFresh = Boolean(entry.current || (latestPeekId && entry.peekId === latestPeekId));
-    if (!isFresh) return false;
-    return !isEntryCaptured(entry.entryId) && probeStatus(entry) === 'idle';
+    return canProbe(entry);
   }
 
   function renderSideCap() {
@@ -866,11 +863,65 @@
     }).join('').trim();
   }
 
+  const COMPACT_UI_LABELS = [
+    [/떠보|모른\s*척|슬쩍|흘리/u, '떠보기'],
+    [/추궁/u, '추궁'],
+    [/정곡|찔러|찌르/u, '정곡'],
+    [/압박|빈틈/u, '압박'],
+    [/흔들|장난|페이스/u, '흔들기'],
+    [/도발|비꼬/u, '도발'],
+    [/확인/u, '확인'],
+    [/직진|직구|솔직/u, '직구'],
+    [/챙기|챙겨/u, '챙기기'],
+    [/밀착|다가가|다가서/u, '밀착']
+  ];
+  const FALLBACK_UI_LABELS = ['떠보기', '추궁', '압박'];
+
+  function shortMoveLabel(raw, idx, used) {
+    const s = String(raw || '').trim();
+    let out = '';
+    if (/^[가-힣A-Za-z0-9]{2,4}$/u.test(s) && !/^모른척$|^직진$|^단독$|^침묵$/u.test(s)) {
+      out = s;
+    } else {
+      for (const [re, word] of COMPACT_UI_LABELS) {
+        if (re.test(s)) { out = word; break; }
+      }
+      if (!out) {
+        const last = s.split(/\s+/).filter(Boolean).pop() || '';
+        out = /^[가-힣]{2,4}$/u.test(last) ? last : (FALLBACK_UI_LABELS[idx] || '떠보기');
+      }
+    }
+    if (used.has(out)) {
+      out = FALLBACK_UI_LABELS.find((w) => !used.has(w)) || out;
+    }
+    used.add(out);
+    return out;
+  }
+
+  function renderPreviewLineHtml(line) {
+    const s = String(line || '').trim();
+    const lead = s.match(/^\*([^*]+)\*\s*(.+)$/u);
+    if (lead && !lead[2].includes('*')) {
+      const act = lead[1].trim();
+      const rawSay = lead[2].trim();
+      const hasQ = /["“”]/.test(rawSay);
+      const cleanSay = rawSay.replace(/^["“”]+|["“”]+$/g, '').trim();
+      if (cleanSay) {
+        return `<div class="pk-pv-act">${esc(act)}</div><div class="pk-pv-say">${hasQ ? `“${esc(cleanSay)}”` : esc(cleanSay)}</div>`;
+      }
+    }
+    return `<div class="pk-pv-say">${formatMoveLineHtml(s)}</div>`;
+  }
+
   function renderSnapThumb() {
     if (!ui.snap) return '';
     const entry = findEntry(ui.snap.entryId);
     if (!entry) return '';
-    const actions = entryActions(entry);
+    const usedLabels = new Set();
+    const actions = entryActions(entry).map((a, i) => ({
+      ...a,
+      shortLabel: shortMoveLabel(a.label, i, usedLabels)
+    }));
     const line = effectiveProbe(entry);
     const accent = captureAccent();
     const isConflict = Boolean(ui.conflict && ui.conflict.entryId === entry.entryId);
@@ -897,28 +948,34 @@
         </div>`;
     }
 
+    const activeIdx = Math.min(Math.max(0, Number(ui.snap.actionIdx) || 0), Math.max(0, actions.length - 1));
+    const active = actions[activeIdx] || actions[0];
+    const isHigh = actions.length >= 2 && activeIdx === actions.length - 1;
+    const sendArrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+
     return `
       <div class="pk-veil" data-action="dismiss-snap" style="--cap-accent:${accent};">
-        <div class="pk-sheet ${ui.snap.fresh ? 'up' : ''}" data-stop="1">
+        <div class="pk-sheet ${ui.snap.fresh ? 'up' : ''}${isHigh ? ' high' : ''}" data-stop="1">
           <div class="pk-head">
-            <div class="pk-sub">
-              <div class="pk-l2">어떻게 찔러볼까</div>
-              <div class="pk-l3">들키지 않게 채팅창에 옮기기</div>
-            </div>
+            <div class="pk-l2">어떻게 찔러볼까</div>
             <button class="snap-x" data-action="dismiss-snap" title="닫기" aria-label="닫기">${G.closeX}</button>
           </div>
-          <div class="pk-list">
-            ${actions.map((a, i) => {
-              const isHigh = actions.length >= 2 && i === actions.length - 1;
-              return `
-              <button class="pk-item${isHigh ? ' pk-bold' : ''}${(isConflict || ui.probeBusy) && ui.snap.actionIdx === i ? ' on' : ''}" data-action="choose-move" data-entry="${esc(entry.entryId)}" data-idx="${i}" ${ui.probeBusy ? 'disabled' : ''}>
-                <div class="pk-it-body">
-                  <div class="pk-it-lbl">${esc(a.label)}</div>
-                  <div class="pk-it-line">${formatMoveLineHtml(a.line)}</div>
-                </div>
-                <span class="pk-it-go" aria-hidden="true">${G.chevR}</span>
-              </button>`;
-            }).join('')}
+          <div class="pk-body">
+            ${actions.length >= 2 ? `
+            <div class="pk-seg" role="tablist" aria-label="찌르기 수위" style="grid-template-columns:repeat(${actions.length},1fr);">
+              ${actions.map((a, i) => `
+                <button class="pk-tab${activeIdx === i ? ' on' : ''}${actions.length >= 2 && i === actions.length - 1 ? ' pk-tab-hi' : ''}"
+                        role="tab" aria-selected="${activeIdx === i ? 'true' : 'false'}"
+                        data-action="select-move" data-idx="${i}" ${ui.probeBusy ? 'disabled' : ''}>${esc(a.shortLabel)}</button>`).join('')}
+            </div>` : ''}
+            ${active ? `
+            <div class="pk-preview${isHigh ? ' high' : ''}">
+              ${renderPreviewLineHtml(active.line)}
+            </div>
+            ${!isConflict ? `
+            <button class="pk-send${isHigh ? ' high' : ''}" data-action="choose-move" data-entry="${esc(entry.entryId)}" data-idx="${activeIdx}" ${ui.probeBusy ? 'disabled' : ''}>
+              <span>${ui.probeBusy ? '옮기는 중…' : '이 말로 찌르기'}</span>${sendArrow}
+            </button>` : ''}` : ''}
           </div>
           ${conflictBar}
         </div>

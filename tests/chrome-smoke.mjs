@@ -118,9 +118,9 @@ function result(n) {
     evidence: 'e2', title, preview: body, body, probeLine: probe,
     weakPoint: '먼저 알아봐 주길 기다리면서도,\n티 날까 봐 소매를 내리고 있다.',
     actions: [
-      { label: '모른 척 넘기기', line: probe },
-      { label: '슬쩍 떠보기', line: '서윤이 손목에 닿은 끈을 보며 물었다. "오늘 비 꽤 오네?"' },
-      { label: '직구 던지기', line: '소매 끝을 가볍게 가리키며 웃었다. "그거 아직 차고 있었어?"' }
+      { label: '떠보기', line: probe },
+      { label: '추궁', line: '*눈을 맞추며* "오늘 비 꽤 오는데 왜 여기서 기다렸어?"' },
+      { label: '압박', line: '*한 걸음 다가서며* "괜히 딴청 피우지 말고 지금 바로 말해 봐."' }
     ],
     ...extra
   });
@@ -339,19 +339,21 @@ async function testPhone({ tab, panel, text, has, click, action, frameEval, prov
   }`);
   assert.ok(old);
   await until(async () => (await text()).includes('기다린 시간을 변명으로 쓰지 않아도 돼요.'), 'historical four-turn ZPT detail');
-  assert.equal(await has('.side-cap'), true, 'historical entry keeps clickable gray side button');
-  assert.equal(await has('.side-cap.on'), false, 'historical entry stays muted gray');
+  assert.equal(await has('.side-cap.on'), true, 'capturable historical ZPT detail stays violet');
   // 기존 초안이 입력창에 있을 때 캡처 누르면 덮어쓰지 않고 1줄 확인 바가 뜬다
   await frameEval(`fixture.field.value='기존 초안'`);
   await click(action('capture-screen'));
-  await until(() => has('.pk-item'), 'phone move picker sheet opens');
-  await click('.pk-item[data-idx="0"]');
+  await until(() => has('.pk-send'), 'phone move picker sheet opens');
+  assert.equal(await has('.pk-tab[data-idx="0"].on'), true, 'first move tab selected by default');
+  assert.equal(await has('.pk-tab[data-idx="1"]'), true, 'second move tab renders cleanly');
+  assert.equal(await has('.pk-tab[data-idx="2"]'), true, 'third move tab renders cleanly');
+  await click('.pk-send');
   await until(() => has(action('overwrite-confirm')), 'first overwrite prompt');
-  // 충돌 확인 바가 뜬 상태에서 다른 선택지를 여러 번 눌러도 시트가 닫히거나 깜빡이지 않는다
-  if (await has('.pk-item[data-idx="1"]')) {
-    await click('.pk-item[data-idx="1"]');
+  // 충돌 확인 바가 뜬 상태에서 다른 행동 탭을 여러 번 눌러도 시트가 닫히거나 깜빡이지 않는다
+  if (await has('.pk-tab[data-idx="1"]')) {
+    await click('.pk-tab[data-idx="1"]');
     await until(() => has(action('overwrite-confirm')), 'fresh overwrite token issued for switched card 1');
-    await click('.pk-item[data-idx="0"]');
+    await click('.pk-tab[data-idx="0"]');
     await until(() => has(action('overwrite-confirm')), 'fresh overwrite token issued after switching back to card 0');
     assert.equal(await has('.pk-sheet'), true, 'picker stays open while switching cards in conflict state');
     assert.equal(await has(action('overwrite-confirm')), true, 'conflict bar stays steady without flicker');

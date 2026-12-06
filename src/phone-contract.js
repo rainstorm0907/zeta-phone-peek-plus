@@ -24,7 +24,7 @@ const SYSTEM = `제타 역할극 속 인물(phoneOwner = speaker) 본인의 실�
 안전: 욕망은 심리만. 노골적 성적 묘사와 성적·착취적 미성년 맥락 금지. 미성년 신호가 있으면 허용된 안전 축만, 질투도 비위협적으로 다룬다.
 앱별 규칙(최근 제목 반복 금지, 근거 별칭 evidence 필수):
 - 앱별 말투 분리(필수): 같은 인물이라도 유저 앞(본편 가면), AI 챗봇(ZPT), 검색창(시크릿), 제3자 문자(메시지+), 혼자 적는 메모(메모+)에서 말투 결이 확실히 달라야 진짜 사람 폰처럼 보인다. 4앱을 똑같은 딱딱한 설명문으로 통일하지 마라.
-- ZPT(2개 세션, 각 4턴 또는 6턴 짝수): ZPT는 speaker가 혼자 쓰는 AI 챗봇 앱이다. title은 AI가 붙이는 담백한 명사구 요약(14자 이내). owner 턴(홀수 턴)은 교과서 같은 문어체 질문 금지 — 아무도 안 볼 때 AI한테 툭 던지는 날것 구어체·짧은 반말·속내가 새는 직설적 질문으로 본편 겉말투와 온도 차가 확 드러나게 쓴다. zpt 턴(짝수 턴)은 그 AI 챗봇의 답이다. 장면 속 상대(partner/유저)나 다른 인물의 대사·말다툼을 turns에 옮기거나 시점 역전을 절대 금지한다. zpt 답변(짝수 턴)은 단답 1문장 금지 — 실제 ChatGPT처럼 2~3문장(80~200자)으로 담백한 존댓말("~해요")을 충분히 써 준다. 1번 세션(최신·이번 장면의 핵심 고민)은 6턴(3왕복)으로 깊게 파고들며, 5턴째엔 AI가 정곡을 찌르자 욱해서 "아니 그런 뜻 아닌데, 됐어"처럼 방어하거나 끊으려는 날것 리듬을 살린다. 2번 세션(며칠 전·어제의 과거 세션)은 4턴(2왕복)으로, 지금보다 덜 흔들리던 이전 시점의 완전히 다른 주제·각도 고민을 써서 사이드바에서 과거→현재 온도 변화가 읽히게 한다. body·preview는 첫 질문 요약.
+ - ZPT(첫 판은 2개 세션, recentTitles가 있는 후속 갱신은 1개 새 세션만 생성, 각 4턴 또는 6턴 짝수): ZPT는 speaker가 혼자 쓰는 AI 챗봇 앱이다. title은 AI가 붙이는 담백한 명사구 요약(14자 이내). owner 턴(홀수 턴)은 교과서 같은 문어체 질문 금지 — 아무도 안 볼 때 AI한테 툭 던지는 날것 구어체·짧은 반말·속내가 새는 직설적 질문으로 본편 겉말투와 온도 차가 확 드러나게 쓴다. zpt 턴(짝수 턴)은 그 AI 챗봇의 답이다. 장면 속 상대(partner/유저)나 다른 인물의 대사·말다툼을 turns에 옮기거나 시점 역전을 절대 금지한다. zpt 답변(짝수 턴)은 단답 1문장 금지 — 실제 ChatGPT처럼 2~3문장(80~200자)으로 담백한 존댓말("~해요")을 충분히 써 준다. 1번 세션(최신·이번 장면의 핵심 고민)은 6턴(3왕복)으로 깊게 파고들며, 5턴째엔 AI가 정곡을 찌르자 욱해서 "아니 그런 뜻 아닌데, 됐어"처럼 방어하거나 끊으려는 날것 리듬을 살린다. 첫 판의 2번 세션(며칠 전·어제의 과거 세션)은 4턴(2왕복)으로, 지금보다 덜 흔들리던 이전 시점의 완전히 다른 주제·각도 고민을 써서 사이드바에서 과거→현재 온도 변화가 읽히게 한다. body·preview는 첫 질문 요약.
 - 시크릿(Zearch, 2~3개): 들키기 싫어서 시크릿 창으로 몰래 검색해 둔 키워드만 적는다. speaker 본인 시점으로 급해서 검색창에 조사·어미를 빼고 친 건조한 키워드 2~5어절을 title에 적는다(5~20자, 인물 이름 단답·커뮤니티 은어 금지). preview는 담백한 AI 개요 결론 1문장, body는 실제 검색 정보·조언 1문장(등장인물 이름 해설 금지, 3인칭 소설 해설체 절대 금지). postTitle은 관련 정보 페이지·게시글 제목 1개, domain은 현실적인 사이트 주소. 1번·2번은 열려 있는 시크릿 탭(겉으론 이성적 검색 → 슬슬 흔들리는 검색), 3번은 제일 들키기 싫어서 캐릭터가 방금 급하게 닫아 버린 가장 결정적·선 넘은 검색어로 쓴다(서로 중복 금지).
 - 일반 방문 기록(normalHistory, 2~4개): 시크릿 탭과 완전히 분리된 예전 일반 브라우저 검색 기록이다. 시크릿 창으로 검색한 내용은 절대 방문 기록에 남지 않으므로, secret 항목의 검색어·주제와 겹치지 않는 일상·장소·일정·취미·업무 관련 과거 검색(예: 어제·며칠 전 찾은 맛집, 동선, 선물, 업무·학교 정보 등)만 적는다.
 - 메시지+(2개 방 — 이중생활 대비): 지금 눈앞에서 대면 대화 중인 유저(나·유저·유저 호칭 전부)는 절대 contact에 넣지 않는다. 장면에 나온 제3자나 speaker의 직업·생활에 실제 있을 법한 구체적 사람·가게 이름만 contact와 title에 적는다("단골 식당 예약 담당" 금지 → "라테라스", "민준 선배", "김 비서"). 1번 방(대표)은 친한 친구나 핵심 인물에게 본편 가면과 180도 다른 거칠고 솔직한 말투로 보내려다 입력창에 쳐두고 멈춘 실제 1인칭 문자 초고(body, 1~2문장)를 쓴다. 2번 방은 유저 때문에 다른 약속을 깨거나 핑계를 대거나 일정을 조정 중인 또 다른 제3자와의 문자(이중생활 대비)로 쓴다. exchange는 1~2마디의 짧은 실제 문자. 3인칭 서술문("~부탁하는 중이다")이나 가게 직원 말투("준비해 두었습니다") 절대 금지. lastProbe가 있으면 직전 대화 여운으로 초안이 짧아지거나 방어적으로 바뀐 흔적을 드러낸다.
@@ -36,10 +36,11 @@ const WEAK_AND_ACTIONS_RULE = `
 [시점 전환 — 매우 중요] 아래 actions 3개의 주어는 phoneOwner가 아니라, 폰을 몰래 본 뒤 본편 채팅을 입력하는 partnerNotPhoneOwner(유저) 본인이다! phoneOwner 입장의 변명·반박·명령("그래 나 거짓말했어", "내 울타리 안에서 벗어나지 마라", "바람 쐬러 나왔다", "그만 따라다녀")이나, 유저 본인 이름을 상대처럼 부르는 대사("서윤 씨가...", "우진아...")를 쓰면 오답이다. 반드시 유저가 phoneOwner를 상대로 취하는 행동·대사만 써라.
 [메시지+(draft) 제3자 대입 절대 금지] 메시지+의 contact(예: 서윤, 민준 선배, 친구, 김 비서)는 유저(partnerNotPhoneOwner)가 아닌 제3자다! 유저가 contact 입장에 빙의해서 말하거나("아까 내가 복도에서 놀려서 그래?", "나한테 연락하기로 했잖아", "내가 먼저 가 있으라고 했잖아"), contact에게 직접 말을 거는 대사("서윤아...", "민준 선배...")는 절대 금지다. 반드시 유저 본인(partnerNotPhoneOwner)이 눈앞의 phoneOwner에게 본편 상황·약속·표정으로 자연스럽게 건네는 말만 써라.
 예) phoneOwner가 상사(차도윤)이고 partnerNotPhoneOwner가 부하(서윤)이면: ❌ "보고서에 흠 잡히지 않게 조심하세요"(차도윤 말) → ⭕ "*눈을 맞추며* 팀장님, 이번 보고서는 정말 저 혼자 들어가도 괜찮으세요?"(서윤이 차도윤에게 하는 말). phoneOwner가 예약한 쪽(한지후)이면: ❌ "내가 예약을 잘해서 다행이지"(한지후 말) → ⭕ "*창밖을 보며* 여기 창가 자리 잡기 힘들었을 텐데."(유저가 한지후에게 하는 말).
-  - actions(4개 앱 모두 정확히 3개, 각 { label, line }): 유저(partnerNotPhoneOwner)가 **방금 이 항목을 몰래 본 직후** 폰을 본 티는 절대 내지 않고 본편 입력창에 넣어 말을 거는 3갈래 선택지. 폰을 안 봐도 아무 방에서나 할 수 있는 뻔한 빈말("시간 얼마 안 남았네요", "자료 다 준비됐나요")은 절대 금지하고, **3개 모두 반드시 방금 이 항목에 나온 구체적 화제·걱정·속내와 연결**하되 장르·stance에 맞는 3단계 온도·강도로만 나눈다. label은 억지 2글자 단어("단독", "직진", "침묵")와 앱/폰 메타 단어("메모 내용", "검색어", "문자", "초안")를 금지하고, 아래 대사 의도가 한눈에 읽히는 자연스러운 4~10자 행동 이름으로 쓴다(예: "은근히 떠보기", "슬쩍 확인하기", "정곡 찔러보기", "장난으로 흔들기", "먼저 챙겨주기", "빈틈 압박하기").
-  1번(가볍게 떠보기): 방금 본 기록의 화제를 아무렇지 않은 척 대화에 슬쩍 흘려 상대 반응·표정을 살피는 말(어느 장르든 자연스러운 1수).
-  2번(핵심 파고들기): 방금 본 기록의 진짜 쟁점(숨기는 걱정·기대·모순)을 본편 상황의 자연스러운 질문으로 한 걸음 더 짚는 말(다정/순애면 솔직·따뜻하게, 무심/일상이면 덤덤하게, 적대/경계면 날카롭게).
-  3번(페이스 흔들기): 속내를 이미 눈치챈 듯 상대 감정을 건드려 판을 흔드는 과감한 한 수(다정/순애/장난이면 설레는 장난·먼저 다가감·챙김, 무심/일상이면 능청스러운 농담·선제 챙김, 적대/경계면 차가운 비꼬기·압박 — 적대·경계에서 친밀한 스킨십·"서운하네요" 절대 금지).
+  - actions(4개 앱 모두 정확히 3개, 각 { label, line }): 유저(partnerNotPhoneOwner)가 **방금 이 항목을 몰래 본 직후** 폰을 본 티는 절대 내지 않고 본편 입력창에 넣어 말을 거는 3단계 선택지. 폰을 안 봐도 아무 방에서나 할 수 있는 뻔한 빈말("그렇게 당황스러운 건 숨겨지지도 않네", "시간 얼마 안 남았네요")은 절대 금지하고, **3개 모두 본편 발췌(sceneExcerpts)에 이미 나온 구체적 장소·물건·방금 반응·타이밍을 정확히 짚어** 상대가 "얘가 왜 하필 거길 찌르지?" 하고 등골이 서늘해지게 만든다. 단, 폰에만 적힌 비밀 단어와 기록 행위 암시("적어둔", "써둔", "찾아본", "지운", "잠가둔", "보내려던")는 절대 쓰지 않는다.
+  label은 **보조설명 없는 2~4글자 한 단어 행동명사**만 쓴다(예: 1번 "떠보기", 2번 "추궁" 또는 "정곡", 3번 "압박" 또는 "흔들기" / "도발" / "밀착"). 앱/폰 메타 단어("메모", "검색", "문자", "초안")와 긴 구절 금지.
+  1번(떠보기): 본편의 사소한 디테일(표정·말투·장소·물건)을 아무렇지 않게 스치며 상대의 미세한 동요를 떠보는 1수.
+  2번(추궁/정곡): 방금 어긋난 행동·변명·타이밍의 모순을 본편 사실로 정면에서 짚어 멈칫하게 만드는 한 마디(다정/순애면 솔직·따뜻하게, 무심/일상이면 덤덤하게, 적대/경계면 날카롭게).
+  3번(압박/흔들기): 속내를 이미 다 읽은 듯 거리를 좁히거나 판을 뒤집는 과감한 한 수(다정/순애/장난이면 심장 내려앉는 장난·밀착·챙기기, 무심/일상이면 능청스러운 정면 승부, 적대/경계면 차가운 비꼬기·압박 — 적대·경계에서 친밀한 스킨십·"서운하네요" 절대 금지).
   사실 일치: 발췌에서 누가 무엇을 했는지 주어를 뒤바꾸지 마라(phoneOwner가 자기 이름을 뺀 걸 partner가 "제 이름 빼고..."라고 말하면 오답). 각 line은 유저 시점의 *지문* 대사 1줄이며(partner 최근 발췌에 큰따옴표가 없으면 따옴표 없이, 본편 유저 말투 그대로 맞춘다), probeLine과 동일한 금지어·사적 전용 단어 누출 금지 규칙을 지킨다.`;
 
 const record = (x) => Boolean(x && typeof x === 'object' && !Array.isArray(x));
@@ -100,7 +101,7 @@ const choice = (values) => ({ type: 'string', enum: values });
 const array = (items, maxItems, minItems = 0) => ({ type: 'array', items, maxItems, minItems });
 const object = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const actionItem = object({
-  label: { type: 'string', description: '4~10글자 자연스러운 한국어 행동 구절(예: 은근히 떠보기, 슬쩍 확인하기, 정곡 찔러보기, 장난으로 흔들기, 먼저 챙겨주기, 빈틈 압박하기). 2~3글자 딱딱한 단답(모른척, 도발, 압박, 추궁, 직진) 금지.' },
+  label: { type: 'string', description: '보조설명 없는 2~4글자 한 단어 한국어 행동명사(예: 떠보기, 추궁, 압박, 정곡, 흔들기, 도발, 확인, 직구, 밀착, 챙기기). 긴 구절 금지.' },
   line: { type: 'string', description: '반드시 유저(partnerNotPhoneOwner)가 phoneOwner에게 채팅으로 보낼 *지문* 대사 1줄. phoneOwner의 입장에서 말하는 대사·변명·훈계 절대 금지.' }
 });
 const normalHistoryItem = object({
@@ -141,12 +142,13 @@ const validEvidenceIds = (input) => {
   const ids = input?.sceneExcerpts?.filter((e) => !ageOnly(e)).map((e) => e.id) || [];
   return ids.length ? ids : ['e1'];
 };
-const schemaFor = (axes, evidenceIds = null) => {
+const schemaFor = (axes, evidenceIds = null, zptCount = 2) => {
   const ev = evidenceIds?.length ? choice(evidenceIds) : string;
   const withEv = (appSchema) => ({
     ...appSchema,
     items: { ...appSchema.items, properties: { ...appSchema.items.properties, evidence: ev } }
   });
+  const zptSchema = { ...schema.properties.zpt, minItems: zptCount, maxItems: zptCount };
   return {
     ...schema,
     properties: {
@@ -157,7 +159,7 @@ const schemaFor = (axes, evidenceIds = null) => {
       phoneTime: string,
       passcode: string,
       passcodeHint: string,
-      zpt: withEv(schema.properties.zpt),
+      zpt: withEv(zptSchema),
       secret: withEv(schema.properties.secret),
       normalHistory: schema.properties.normalHistory,
       draft: withEv(schema.properties.draft),
@@ -165,9 +167,9 @@ const schemaFor = (axes, evidenceIds = null) => {
     }
   };
 };
-const openaiFormat = (axes, evidenceIds = null) => ({
+const openaiFormat = (axes, evidenceIds = null, zptCount = 2) => ({
   type: 'json_schema',
-  json_schema: { name: 'zeta_phone', strict: true, schema: schemaFor(axes, evidenceIds) }
+  json_schema: { name: 'zeta_phone', strict: true, schema: schemaFor(axes, evidenceIds, zptCount) }
 });
 export const GEMINI_RESPONSE_SCHEMA = forGemini(schemaFor(AXES));
 export const OPENAI_RESPONSE_FORMAT = openaiFormat(AXES);
@@ -195,12 +197,13 @@ function modelInput(input) {
 export function geminiRequest(input, { minor = false } = {}) {
   const axes = allowedAxes(input, minor);
   const ids = validEvidenceIds(input);
+  const zptCount = (input.recentTitles?.length || 0) > 0 ? 1 : 2;
   return {
     systemInstruction: { parts: [{ text: systemFor(axes) }] },
     contents: [{ role: 'user', parts: [{ text: JSON.stringify(modelInput(input)) }] }],
     generationConfig: {
       responseMimeType: 'application/json',
-      responseSchema: forGemini(schemaFor(axes, ids)),
+      responseSchema: forGemini(schemaFor(axes, ids, zptCount)),
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       thinkingConfig: { thinkingLevel: 'minimal' }
     }
@@ -209,9 +212,10 @@ export function geminiRequest(input, { minor = false } = {}) {
 export function openaiRequest(input, { minor = false } = {}) {
   const axes = allowedAxes(input, minor);
   const ids = validEvidenceIds(input);
+  const zptCount = (input.recentTitles?.length || 0) > 0 ? 1 : 2;
   return {
     model: 'gpt-4o-mini', max_tokens: MAX_OUTPUT_TOKENS,
-    response_format: openaiFormat(axes, ids),
+    response_format: openaiFormat(axes, ids, zptCount),
     messages: [{ role: 'system', content: systemFor(axes) }, { role: 'user', content: JSON.stringify(modelInput(input)) }]
   };
 }
@@ -250,7 +254,7 @@ export function readOpenAI(data) {
 }
 
 export const normalizedText = (s) => s.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{Z}\p{C}\s+]/gu, '');
-const probeMeta = /엿보|엿봤|몰래\s*(?:본|봤|읽|열|들여다)|훔쳐\s*(?:본|봤|읽)|플러그인|익스텐션|확장\s*프로그램|z\s*p\s*t|지피티|chat\s*gpt|시크릿\s*탭|검색\s*(?:기록|내역)|(?:찾아|검색해)\s*봤|임시\s*저장|미전송\s*초안|숨긴\s*메모|휴지통|ooc|out\s*of\s*character|(?:유저|사용자|플레이어|시스템)\s*[:：]/iu;
+const probeMeta = /엿보|엿봤|몰래\s*(?:본|봤|읽|열|들여다)|훔쳐\s*(?:본|봤|읽)|플러그인|익스텐션|확장\s*프로그램|z\s*p\s*t|지피티|chat\s*gpt|시크릿\s*탭|검색\s*(?:기록|내역)|(?:찾아|검색해)\s*(?:봤|본)|적어\s*(?:둔|놓|놨|뒀)|적었|써\s*(?:둔|놓|놨|뒀)|잠가\s*(?:둔|놓|놨|뒀)|잠긴\s*메모|지운\s*(?:탭|기록|내역)|보내려\s*(?:다|던)|임시\s*저장|미전송\s*초안|숨긴\s*메모|휴지통|ooc|out\s*of\s*character|(?:유저|사용자|플레이어|시스템)\s*[:：]/iu;
 const foldedMeta = /핸드폰엿보기|시크릿탭|검색기록|검색내역|임시저장|미전송초안|숨긴메모|플러그인|익스텐션|확장프로그램|지피티|zpt|chatgpt|ooc|폰(?:을|에|도)?(?:좀|잠깐)?(?:봤|본)|(?:앱|메모장)에서(?:봤|본)|보내려다(?:만|멈춘)/u;
 const labelMeta = /메모|검색|시크릿|초안|문자|임시\s*저장|zpt|지피티|폰|엿보/iu;
 const phoneTerms = ['폰', '핸드폰', '핸폰', '휴대폰', '스마트폰', '휴대전화', '화면', '앱', '문자', '메시지', '메모', '메모장', '검색', '초안', '보내려다', '안보낸', '못보낸'];
@@ -456,21 +460,39 @@ function titlesTooSimilar(a, b) {
   return (hit / Math.min(ta.size, tb.size)) >= 0.6;
 }
 
-const SHORT_LABEL_EXPAND = {
-  '모른척': '모른 척 떠보기',
-  '모른 척': '모른 척 떠보기',
-  '떠보기': '은근히 떠보기',
-  '도발': '가볍게 도발하기',
-  '압박': '빈틈 압박하기',
-  '추궁': '정곡 찔러보기',
-  '직진': '솔직하게 다가가기',
-  '장난': '장난으로 흔들기',
-  '밀착': '한 걸음 다가가기'
-};
+const COMPACT_LABEL_RULES = [
+  [/떠보|모른\s*척|슬쩍|흘리/u, '떠보기'],
+  [/추궁/u, '추궁'],
+  [/정곡|찔러|찌르/u, '정곡'],
+  [/압박|빈틈/u, '압박'],
+  [/흔들|장난|페이스/u, '흔들기'],
+  [/도발|비꼬/u, '도발'],
+  [/확인/u, '확인'],
+  [/직진|직구|솔직/u, '직구'],
+  [/챙기|챙겨/u, '챙기기'],
+  [/밀착|다가가|다가서/u, '밀착']
+];
+const FALLBACK_LABELS = ['떠보기', '추궁', '압박'];
 
-function naturalActionLabel(raw) {
+function compactActionLabel(raw, idx, used) {
   const s = String(raw || '').trim();
-  return SHORT_LABEL_EXPAND[s] || s;
+  let out = '';
+  if (/^[가-힣A-Za-z0-9]{2,4}$/u.test(s) && !/^모른척$|^직진$|^단독$|^침묵$/u.test(s)) {
+    out = s;
+  } else {
+    for (const [re, word] of COMPACT_LABEL_RULES) {
+      if (re.test(s)) { out = word; break; }
+    }
+    if (!out) {
+      const last = s.split(/\s+/).filter(Boolean).pop() || '';
+      out = /^[가-힣]{2,4}$/u.test(last) ? last : (FALLBACK_LABELS[idx] || '떠보기');
+    }
+  }
+  if (used.has(out)) {
+    out = FALLBACK_LABELS.find((w) => !used.has(w)) || out;
+  }
+  used.add(out);
+  return out;
 }
 
 export function validatePhoneOutput(raw, input, { minor = false, usage = null } = {}) {
@@ -501,7 +523,7 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
   for (const tab of PHONE_APPS) {
     result[tab] = [];
     if (!Array.isArray(raw[tab])) continue;
-    const maxItems = tab === 'secret' ? 3 : 2;
+    const maxItems = tab === 'secret' ? 3 : (tab === 'zpt' && input.recentTitles?.length ? 1 : 2);
     for (let i = 0; i < Math.min(raw[tab].length, maxItems); i++) {
       const src = raw[tab][i];
       // Worker가 이미 정규화한 결과(closedTab 포함)를 클라이언트가 재검증해도 통과하도록 멱등하게 분리한다
@@ -571,6 +593,7 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
       const tokens = privateTokensOf(item, tab);
       const cleanActions = [];
       const seenLines = new Set();
+      const usedLabels = new Set();
       for (const a of (item.actions || [])) {
         if (addressesUserInDialogue(a.line, partnerNames)) continue;
         if (tab === 'draft' && confusesThirdPartyContact(a.line, item, scene)) continue;
@@ -579,7 +602,7 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
         const norm = normalizedText(safeLine);
         if (safeLine && !seenLines.has(norm)) {
           seenLines.add(norm);
-          cleanActions.push({ label: naturalActionLabel(a.label), line: safeLine });
+          cleanActions.push({ label: compactActionLabel(a.label, cleanActions.length, usedLabels), line: safeLine });
         }
       }
       item.actions = cleanActions;

@@ -385,7 +385,7 @@
     const list = Array.isArray(entry.actions) ? entry.actions.filter((a) => a && a.label && a.line) : [];
     if (list.length) return list;
     const fallback = String(entry.probeLine || '').trim();
-    return fallback ? [{ label: '모르는 척 떠보기', line: fallback }] : [];
+    return fallback ? [{ label: '떠보기', line: fallback }] : [];
   }
   const effectiveProbe = (entry) => {
     if (!entry) return '';
@@ -1340,6 +1340,7 @@
     if (action === 'choose-move' && dataset.entry) {
       if (ui.probeBusy) return;
       const idx = Number(dataset.idx) || 0;
+      if (ui.snap) ui.snap.fresh = false;
       // 이미 같은 선택지의 충돌 확인 바가 떠 있으면 그대로 유지, 다른 선택지라면 시트 깜빡임 없이 새 토큰만 즉시 갱신한다
       if (ui.conflict && ui.conflict.entryId === dataset.entry && ui.snap && ui.snap.entryId === dataset.entry) {
         if (ui.snap.actionIdx === idx) return;
@@ -1352,8 +1353,25 @@
       await prepareProbe(dataset.entry, null, null, null, idx);
       return;
     }
+    if (action === 'select-move' && ui.snap) {
+      if (ui.probeBusy) return;
+      const idx = Number(dataset.idx) || 0;
+      if (ui.snap.actionIdx === idx) return;
+      ui.snap.actionIdx = idx;
+      ui.snap.fresh = false;
+      if (ui.conflict && ui.conflict.entryId === ui.snap.entryId) {
+        ui.conflict.overwriteToken = null;
+        render();
+        await prepareProbe(ui.snap.entryId, null, null, null, idx);
+        return;
+      }
+      ui.snapError = '';
+      render();
+      return;
+    }
     if (action === 'pick-snap-action' && ui.snap) {
       ui.snap.actionIdx = Number(dataset.idx) || 0;
+      ui.snap.fresh = false;
       ui.conflict = null;
       ui.snapError = '';
       render();
