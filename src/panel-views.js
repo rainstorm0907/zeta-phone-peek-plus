@@ -911,7 +911,7 @@
             ${actions.map((a, i) => {
               const isHigh = actions.length >= 2 && i === actions.length - 1;
               return `
-              <button class="pk-item${isHigh ? ' hi' : ''}${(isConflict || ui.probeBusy) && ui.snap.actionIdx === i ? ' on' : ''}" data-action="choose-move" data-entry="${esc(entry.entryId)}" data-idx="${i}" ${ui.probeBusy ? 'disabled' : ''}>
+              <button class="pk-item${isHigh ? ' pk-bold' : ''}${(isConflict || ui.probeBusy) && ui.snap.actionIdx === i ? ' on' : ''}" data-action="choose-move" data-entry="${esc(entry.entryId)}" data-idx="${i}" ${ui.probeBusy ? 'disabled' : ''}>
                 <div class="pk-it-body">
                   <div class="pk-it-lbl">${esc(a.label)}</div>
                   <div class="pk-it-line">${formatMoveLineHtml(a.line)}</div>
