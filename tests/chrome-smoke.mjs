@@ -131,9 +131,15 @@ function result(n) {
   return {
     axis: '인정',
     zpt: [zpt(`손목 이야기 ${n}`, '저렇게 하면 괜히 티 나는 거겠지?', '소매를 억지로 내리지 않고 그대로 두셔도 충분히 자연스러워요. 상대가 먼저 눈치채길 기다리는 마음이라면 괜히 서두르지 말고 평소처럼 행동해 보세요.'),
-      zpt(`우산 이야기 ${n}`, '우산을 굳이 하나만 챙기면 들키려나?', '기다린 시간을 변명으로 쓰지 않아도 돼요. 우연히 마주친 듯 가볍게 말을 건네는 쪽이 상대도 훨씬 부담 없이 받아들이고 자연스럽게 이어집니다.')],
+      n === 1
+        ? zpt('우산 이야기 1', '우산을 굳이 하나만 챙기면 들키려나?', '기다린 시간을 변명으로 쓰지 않아도 돼요. 우연히 마주친 듯 가볍게 말을 건네는 쪽이 상대도 훨씬 부담 없이 받아들이고 자연스럽게 이어집니다.')
+        : zpt(`저녁 약속 ${n}`, `갑자기 저녁 일정 ${n} 취소하면 이상하게 보일까?`, '일정이 바뀌었을 때는 변명을 길게 덧붙이기보다 담백하게 다음 약속을 먼저 제안하는 편이 훨씬 자연스럽게 받아들여져요.')],
     secret: [item(`팔찌 고리 ${n}`, '얇은 고리부터 고정하면 쉽게 풀리지 않는다.', { postTitle: '손목 장식 마감 팁' }),
       item(`소매 접는 법 ${n}`, '두 번 접으면 낮게 떨어지는 길이가 남는다.', { postTitle: '두꺼운 면 셔츠 접기' })],
+    normalHistory: [
+      { title: '성수동 조용한 카페 추천', domain: 'map.zearch.io', when: '어제' },
+      { title: '주말 비 예보 서울', domain: 'weather.zearch.io', when: '2일 전' }
+    ],
     draft: [item('김 비서', '오늘 저녁 일정 전부 비워 둬. 먼저 들어가 봐야 할 것 같아.', {
       contact: '김 비서',
       exchange: [
@@ -340,6 +346,13 @@ async function testPhone({ tab, panel, text, has, click, action, frameEval, prov
   await until(() => has('.pk-item'), 'phone move picker sheet opens');
   await click('.pk-item[data-idx="0"]');
   await until(() => has(action('overwrite-confirm')), 'first overwrite prompt');
+  // 충돌 확인 바가 뜬 상태에서 다른 선택지를 여러 번 눌러도 시트가 닫히거나 깜빡이지 않는다
+  if (await has('.pk-item[data-idx="1"]')) {
+    await click('.pk-item[data-idx="1"]');
+    await click('.pk-item[data-idx="0"]');
+    assert.equal(await has('.pk-sheet'), true, 'picker stays open while switching cards in conflict state');
+    assert.equal(await has(action('overwrite-confirm')), true, 'conflict bar stays steady without flicker');
+  }
   await frameEval(`fixture.field.value='확인 중 수정한 초안'`);
   await click(action('overwrite-confirm'));
   assert.equal(await frameEval('fixture.field.value'), '확인 중 수정한 초안');
@@ -385,6 +398,12 @@ async function testPhone({ tab, panel, text, has, click, action, frameEval, prov
       assert.equal(await has('.side-cap.on'), true, 'fresh secret detail lights up side button violet');
       await click(action('close-detail'));
       assert.ok(await has(`.chr-card.active[data-entry="${mini.id}"]`));
+      // 일반 방문 기록 탭 전환 시 시크릿 검색어는 노출되지 않는다
+      await click(action('open-secret-history'));
+      await until(async () => (await text()).includes('시크릿 탭에서 검색한 내용은 여기에 저장되지 않아요'), 'incognito history separation notice');
+      assert.equal((await text()).includes('성수동 조용한 카페 추천'), true, 'separate regular browsing history is shown');
+      assert.equal((await text()).includes(expected), false, 'incognito query must not appear in regular history');
+      await click(action('to-secret-tabs'));
     } else {
       assert.equal(await has('.ios-kbd'), false);
       await click(action('open-entry'));

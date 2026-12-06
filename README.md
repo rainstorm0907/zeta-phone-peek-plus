@@ -133,7 +133,7 @@ zeta-phone-peek-plus/
 │   ├── index.js          # 체험 Worker: 12 KiB UTF-8 제한, 3.5 Flash-Lite + 3.1 Flash-Lite 폴백·스파이크 복구
 │   └── wrangler.jsonc    # 리전, 엣지 요청 제한, 운영 중단 스위치
 └── tests/
-    ├── replay.test.mjs   # 계약·장면·시점·누출·SPA·보안·Worker 폴백 회귀 시험 (46건)
+    ├── replay.test.mjs   # 계약·장면·시점·누출·SPA·보안·Worker 폴백 회귀 시험 (48건)
     └── chrome-smoke.mjs  # 실제 MV3와 모의 제타/AI를 연결하는 헤드리스 Chrome E2E 시험
 ```
 

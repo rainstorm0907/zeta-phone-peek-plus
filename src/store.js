@@ -226,6 +226,7 @@ export function applyNewPeek(state, selection, result) {
     stance: result.stance || '경계', wallpaper: result.wallpaper || 'obsidian',
     motto: result.motto || '', phoneTime: result.phoneTime || '',
     passcode: result.passcode || '', passcodeHint: result.passcodeHint || '',
+    normalHistory: Array.isArray(result.normalHistory) ? result.normalHistory : [],
     headIndex: Number.isSafeInteger(selection.headIndex) ? selection.headIndex : Math.max(0, ...selection.sources.map((s) => Number.isSafeInteger(s.index) ? s.index : 0)),
     fingerprint: selection.fingerprint, branch: selection.branch, sceneDigest: selection.sceneDigest, sources: selection.sources
   };
@@ -245,6 +246,7 @@ export function roomView(state, probes, fingerprint, targetSpeaker, currentHeadI
     wallpaper: edition.wallpaper || 'obsidian',
     motto: edition.motto || '', phoneTime: edition.phoneTime || '',
     passcode: edition.passcode || '', passcodeHint: edition.passcodeHint || '',
+    normalHistory: Array.isArray(edition.normalHistory) ? edition.normalHistory : [],
     items: edition.entryIds.map((id) => {
       const reply = completedProbes.find((p) => p.entryId === id);
       const status = activeProbe?.entryId === id ? activeProbe.status : reply ? 'captured' : 'idle';

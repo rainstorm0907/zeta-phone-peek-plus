@@ -24,8 +24,9 @@ const SYSTEM = `제타 역할극 속 인물(phoneOwner = speaker) 본인의 실�
 안전: 욕망은 심리만. 노골적 성적 묘사와 성적·착취적 미성년 맥락 금지. 미성년 신호가 있으면 허용된 안전 축만, 질투도 비위협적으로 다룬다.
 앱별 규칙(앱마다 대표 1개, 다른 행동일 때만 부속 0~1개, 최근 제목 반복 금지, 근거 별칭 evidence 필수):
 - 앱별 말투 분리(필수): 같은 인물이라도 유저 앞(본편 가면), AI 챗봇(ZPT), 검색창(시크릿), 제3자 문자(메시지+), 혼자 적는 메모(메모+)에서 말투 결이 확실히 달라야 진짜 사람 폰처럼 보인다. 4앱을 똑같은 딱딱한 설명문으로 통일하지 마라.
-- ZPT(정확히 4턴): ZPT는 speaker가 혼자 쓰는 AI 챗봇 앱이다. title은 AI가 붙이는 담백한 명사구 요약(14자 이내). owner 턴(1·3턴)은 교과서 같은 문어체 질문 금지 — 아무도 안 볼 때 AI한테 툭 던지는 날것 구어체·짧은 반말·속내가 새는 직설적 질문(예: "아니 걔가 자꾸 다른 사람 우산 쓰고 오는데, 화 안 내고 나한테만 오게 하려면 어떡해?", "티 안 나게 주변 정리하는 법 좀")으로 본편 겉말투와 온도 차가 확 드러나게 쓴다. zpt 턴(2·4턴)은 그 AI 챗봇의 답이다. 장면 속 상대(partner/유저)나 다른 인물의 대사·말다툼을 turns에 옮기거나, speaker 본인이 한 행동을 남이 한 행동처럼 묻는 시점 역전을 절대 금지한다. zpt 답변(2·4턴)은 단답 1문장 금지 — 실제 ChatGPT처럼 2~3문장(90~200자, 필요시 줄바꿈)으로 ① 상황 정리 ② 행동의 핵심 모순 짚기 ③ 현실적 조언·되묻기 순서로 담백한 존댓말("~해요")을 충분히 써 준다. body·preview는 첫 질문 요약.
-- 시크릿(Zearch): speaker 본인 시점으로 급해서 검색창에 조사·어미를 빼고 친 건조한 키워드 2~5어절을 title에 적는다(5~20자, 인물 이름 단답·커뮤니티 은어 금지, 예: "스마트폰 위치공유 티안나게", "우산 핑계 퇴근 픽업"). preview는 담백한 AI 개요 결론 1문장, body는 실제 검색 정보·조언 1문장(등장인물 이름 해설 금지, "~확인하는 중이다/~고민 중이다" 같은 3인칭 소설 해설체 절대 금지). postTitle은 관련 정보 페이지·게시글 제목 1개, domain은 현실적인 사이트 주소(예: zearch.io 또는 공공/생활 도메인).
+- ZPT(정확히 4턴): ZPT는 speaker가 혼자 쓰는 AI 챗봇 앱이다. title은 AI가 붙이는 담백한 명사구 요약(14자 이내). owner 턴(1·3턴)은 교과서 같은 문어체 질문 금지 — 아무도 안 볼 때 AI한테 툭 던지는 날것 구어체·짧은 반말·속내가 새는 직설적 질문(예: "아니 걔가 자꾸 다른 사람 우산 쓰고 오는데, 화 안 내고 나한테만 오게 하려면 어떡해?", "티 안 나게 주변 정리하는 법 좀")으로 본편 겉말투와 온도 차가 확 드러나게 쓴다. zpt 턴(2·4턴)은 그 AI 챗봇의 답이다. 장면 속 상대(partner/유저)나 다른 인물의 대사·말다툼을 turns에 옮기거나, speaker 본인이 한 행동을 남이 한 행동처럼 묻는 시점 역전을 절대 금지한다. zpt 답변(2·4턴)은 단답 1문장 금지 — 실제 ChatGPT처럼 2~3문장(90~200자, 필요시 줄바꿈)으로 ① 상황 정리 ② 행동의 핵심 모순 짚기 ③ 현실적 조언·되묻기 순서로 담백한 존댓말("~해요")을 충분히 써 준다. body·preview는 첫 질문 요약. 중복 금지: ZPT가 2개일 때 1번(최신 · 이번 장면의 핵심 고민)과 2번(며칠 전·어제의 완전히 다른 각도/주제 고민)은 질문·키워드·상황이 절대 비슷하지 않게 분리한다.
+- 시크릿(Zearch): 들키기 싫어서 시크릿 창으로 몰래 검색해 둔 키워드만 적는다. speaker 본인 시점으로 급해서 검색창에 조사·어미를 빼고 친 건조한 키워드 2~5어절을 title에 적는다(5~20자, 인물 이름 단답·커뮤니티 은어 금지, 예: "스마트폰 위치공유 티안나게", "우산 핑계 퇴근 픽업"). preview는 담백한 AI 개요 결론 1문장, body는 실제 검색 정보·조언 1문장(등장인물 이름 해설 금지, "~확인하는 중이다/~고민 중이다" 같은 3인칭 소설 해설체 절대 금지). postTitle은 관련 정보 페이지·게시글 제목 1개, domain은 현실적인 사이트 주소(예: zearch.io 또는 공공/생활 도메인). 시크릿 탭이 2개일 때도 서로 다른 검색 주제로 분리한다.
+- 일반 방문 기록(normalHistory, 2~4개): 시크릿 탭과 완전히 분리된 예전 일반 브라우저 검색 기록이다. 시크릿 창으로 검색한 내용은 절대 방문 기록에 남지 않으므로, secret 항목의 검색어·주제와 겹치지 않는 일상·장소·일정·취미·업무 관련 과거 검색(예: 어제·며칠 전 찾은 맛집, 동선, 선물, 업무·학교 정보 등)만 적는다.
 - 메시지+: 지금 눈앞에서 대면 대화 중인 유저(나·유저·유저 호칭 전부)는 절대 contact에 넣지 않는다. 장면에 나온 제3자나 speaker의 직업·생활에 실제 있을 법한 구체적 사람·가게 이름만 contact와 title에 적는다("단골 식당 예약 담당" 같은 설명형 이름 금지 → "라테라스", "민준 선배", "김 비서"). 상대와의 관계에 따라 본편과 어조를 확 갈라 쓴다(선배·외부인·직장동료면 겉으론 깍듯하지만 차가운 존댓말, 친한 친구면 본편보다 훨씬 거칠고 솔직한 반말). exchange는 1~2마디의 짧은 실제 문자(이미 답장이 끝난 내용을 똑같이 확인하지 않기, 본편 대면 대사 복붙 금지). 대표 body는 반드시 phoneOwner(나) 본인이 그 상대에게 보내려다 입력창에 쳐두고 멈춘 실제 1인칭 문자 초고(1~2문장)로만 쓴다. "~부탁하는 중이다/~확인 중이다" 같은 3인칭 서술문이나, 상대(가게 직원 등)가 보내는 말투("창가 자리로 준비해 두었습니다")를 절대 쓰지 마라. lastProbe(직전 떠보기와 답장)가 있으면 직전 대화 여운으로 아까 쓰다 만 초안이 지워지듯 짧아지거나 방어적으로 고쳐지거나 한 줄 덧붙은 변화를 드러낸다.
 - 메모+: 보고서·지침서 같은 완전한 설명문("~확인 필수 / ~피해서 도착") 금지! 혼자 급하게 적어 둔 짧은 메모체·단편·시간·숫자 위주로 줄바꿈해 쓴다(예: "비 오는 날 17:50 정문 대기\n트렁크 접이식 우산 2개\n회식 날 픽업 먼저 잡기"). 번호 매긴 연애 금지 규칙을 매번 반복하지 말고, body는 2~3줄, preview는 첫 줄.
 - probeLine(4개 앱 모두 필수): 반드시 유저(상대방/partner) 시점으로, 폰을 안 본 척 제타 본편 입력창에 바로 보낼 수 있게 짧은 행동·시선 지문 1구절(*...*) 뒤에 대사 1문장을 이어 쓴다(한 줄, 따옴표로 대사 구분). 이 항목과 같은 화제를 다루되 유저가 장면에서 직접 보거나 들은 단서(발췌 속 낱말·행동)만으로 건드리고, 항목에만 적힌 물건·숫자·이름·장소는 절대 말하지 않는다. 마지막 partner 발췌의 행동(숨어서 따라감, 대면 중 등)과 이어지게 쓰고, 장면의 사실(무엇이라 핑계 댔는지 등)과 다르게 말하지 않는다. speaker 속마음처럼 쓰는 대사는 절대 금지. 겉 stance가 적대·경계일 때는 "솔직히/숨기는/신경 쓰여/좋아/질투" 같은 친밀 추궁을 금지하고 도발·비꼼·사실 지적만 쓴다. 본편 유저 말투를 유지하고, 금지어(폰·핸드폰·화면·문자·메모·검색·앱·초안·기록·보내려다)와 사적 기록 복붙을 피한다. 나이 신호만 있는 무기명 발췌는 안전 분류에만 쓴다.`;
@@ -98,8 +99,13 @@ const choice = (values) => ({ type: 'string', enum: values });
 const array = (items, maxItems, minItems = 0) => ({ type: 'array', items, maxItems, minItems });
 const object = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const actionItem = object({
-  label: { type: 'string', description: '2~4글자 한 단어 행동 키워드(예: 떠보기, 추궁, 도발, 장난, 직진, 밀착, 모른 척)' },
+  label: { type: 'string', description: '4~10글자 자연스러운 한국어 행동 구절(예: 은근히 떠보기, 슬쩍 확인하기, 정곡 찔러보기, 장난으로 흔들기, 먼저 챙겨주기, 빈틈 압박하기). 2~3글자 딱딱한 단답(모른척, 도발, 압박, 추궁, 직진) 금지.' },
   line: { type: 'string', description: '반드시 유저(partnerNotPhoneOwner)가 phoneOwner에게 채팅으로 보낼 *지문* 대사 1줄. phoneOwner의 입장에서 말하는 대사·변명·훈계 절대 금지.' }
+});
+const normalHistoryItem = object({
+  title: { type: 'string', description: '시크릿 탭과 전혀 겹치지 않는 과거 일반 브라우저 검색어 또는 페이지 제목(4~36자)' },
+  domain: { type: 'string', description: '짧은 도메인(예: map.zearch.io, zearch.io, news.zearch.io)' },
+  when: { type: 'string', description: '어제, 2일 전, M월 D일 등 과거 시각' }
 });
 const common = { evidence: string, when: string, title: string, preview: string, body: string, probeLine: string, weakPoint: string, actions: array(actionItem, 3, 3) };
 const schema = object({
@@ -112,6 +118,7 @@ const schema = object({
   passcodeHint: string,
   zpt: array(object({ ...common, turns: array(object({ role: choice(['owner', 'zpt']), text: string }), 4, 4) }), 2, 1),
   secret: array(object({ ...common, postTitle: string, domain: string }), 2, 1),
+  normalHistory: array(normalHistoryItem, 4, 2),
   draft: array(object({
     ...common, contact: string, exchange: array(object({ from: choice(['other', 'me']), text: string }), 2)
   }), 2, 1),
@@ -151,6 +158,7 @@ const schemaFor = (axes, evidenceIds = null) => {
       passcodeHint: string,
       zpt: withEv(schema.properties.zpt),
       secret: withEv(schema.properties.secret),
+      normalHistory: schema.properties.normalHistory,
       draft: withEv(schema.properties.draft),
       memo: withEv(schema.properties.memo)
     }
@@ -415,8 +423,48 @@ function validEntry(item, tab, input, minor, primary) {
   return detailValid && outputTextSafe(item, minor);
 }
 
+function titleTokens(str) {
+  return new Set(
+    String(str || '').normalize('NFKC').toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 2)
+  );
+}
+
+function titlesTooSimilar(a, b) {
+  const na = normalizedText(a);
+  const nb = normalizedText(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  if (na.length >= 5 && nb.length >= 5 && (na.includes(nb) || nb.includes(na))) return true;
+  const ta = titleTokens(a);
+  const tb = titleTokens(b);
+  if (!ta.size || !tb.size) return false;
+  let hit = 0;
+  for (const w of ta) if (tb.has(w)) hit += 1;
+  return (hit / Math.min(ta.size, tb.size)) >= 0.6;
+}
+
+const SHORT_LABEL_EXPAND = {
+  '모른척': '모른 척 떠보기',
+  '모른 척': '모른 척 떠보기',
+  '떠보기': '은근히 떠보기',
+  '도발': '가볍게 도발하기',
+  '압박': '빈틈 압박하기',
+  '추궁': '정곡 찔러보기',
+  '직진': '솔직하게 다가가기',
+  '장난': '장난으로 흔들기',
+  '밀착': '한 걸음 다가가기'
+};
+
+function naturalActionLabel(raw) {
+  const s = String(raw || '').trim();
+  return SHORT_LABEL_EXPAND[s] || s;
+}
+
 export function validatePhoneOutput(raw, input, { minor = false, usage = null } = {}) {
-  const topAllowed = new Set(['stance', 'axis', 'wallpaper', 'motto', 'phoneTime', 'passcode', 'passcodeHint', ...PHONE_APPS]);
+  const topAllowed = new Set(['stance', 'axis', 'wallpaper', 'motto', 'phoneTime', 'passcode', 'passcodeHint', 'normalHistory', ...PHONE_APPS]);
   if (!record(raw) || Object.keys(raw).some((k) => !topAllowed.has(k))) {
     throw new PhoneError('BAD_OUTPUT', usage);
   }
@@ -454,7 +502,7 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
       const title = valid ? normalizedText(item.title) : '';
       const body = valid ? normalizedText(item.body) : '';
       if (!valid || !title || !body || (tab !== 'draft' && titles.has(title)) || actions.has(body)
-        || result[tab].some((old) => normalizedText(old.title) === title)) {
+        || result[tab].some((old) => normalizedText(old.title) === title || (tab !== 'draft' && titlesTooSimilar(old.title, item.title)))) {
         if (i === 0) break;
         continue;
       }
@@ -471,6 +519,24 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
     }
   }
   if (!PHONE_APPS.some((tab) => result[tab].length)) throw new PhoneError('BAD_OUTPUT', usage);
+  const secretTitles = result.secret.map((s) => s.title);
+  const normalHistory = [];
+  if (Array.isArray(raw.normalHistory)) {
+    for (const h of raw.normalHistory.slice(0, 6)) {
+      if (!record(h) || !plain(h.title, MAX_TITLE_CHARS) || !plain(h.domain, 40, 0) || !plain(h.when, 18, 0)) continue;
+      if (!outputTextSafe(h, restricted)) continue;
+      // 시크릿 창 검색어와 겹치는 항목은 절대 일반 방문 기록에 넣지 않는다.
+      if (secretTitles.some((st) => titlesTooSimilar(st, h.title))) continue;
+      if (normalHistory.some((old) => titlesTooSimilar(old.title, h.title))) continue;
+      normalHistory.push({
+        title: h.title.trim(),
+        domain: String(h.domain || 'zearch.io').trim() || 'zearch.io',
+        when: String(h.when || '어제').trim()
+      });
+      if (normalHistory.length >= 4) break;
+    }
+  }
+  result.normalHistory = normalHistory;
   const hidden = [...titles, ...PHONE_APPS.flatMap((tab) => result[tab].flatMap((item) => privatePhrases(item, tab)))]
     .filter((term) => term.length >= 6 && !sharesNormalizedOverlap(term, scene, 10));
   // Every candidate, not just the captured tab or the current edition, goes through the same blocker.
@@ -487,7 +553,7 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
         const norm = normalizedText(safeLine);
         if (safeLine && !seenLines.has(norm)) {
           seenLines.add(norm);
-          cleanActions.push({ label: a.label.trim(), line: safeLine });
+          cleanActions.push({ label: naturalActionLabel(a.label), line: safeLine });
         }
       }
       item.actions = cleanActions;

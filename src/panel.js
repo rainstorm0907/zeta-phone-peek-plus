@@ -104,7 +104,7 @@
       if (el?.dataset?.action !== 'history-filter') return;
       ui.historyQuery = el.value || '';
       const card = mountEl.querySelector('.zt-card');
-      if (card) card.innerHTML = renderHistoryRows(entriesFor('secret'));
+      if (card) card.innerHTML = renderHistoryRows(normalHistoryList());
     });
     document.documentElement.appendChild(hostEl);
   }
@@ -277,13 +277,53 @@
     const out = [];
     const seen = new Set();
     const currentId = ui.roomState?.currentEditionId;
+    const zptTokens = [];
+    const tokenSet = (s) => new Set(
+      String(s || '').normalize('NFKC').toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w.length >= 2)
+    );
+    const similarZpt = (cand) => {
+      const norm = String(cand.title || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+      const q0 = String(cand.turns?.[0]?.text || cand.preview || '').normalize('NFKC').toLowerCase();
+      const tok = tokenSet(`${cand.title || ''} ${q0}`);
+      for (const prev of zptTokens) {
+        if (norm && prev.norm && (norm === prev.norm || (norm.length >= 5 && prev.norm.length >= 5 && (norm.includes(prev.norm) || prev.norm.includes(norm))))) return true;
+        if (tok.size && prev.tok.size) {
+          let hit = 0;
+          for (const w of tok) if (prev.tok.has(w)) hit += 1;
+          if (hit / Math.min(tok.size, prev.tok.size) >= 0.58) return true;
+        }
+      }
+      zptTokens.push({ norm, tok });
+      return false;
+    };
     for (const ed of ownerEditions()) {
       const items = (ed.items || [])
         .filter((it) => it && it.entryId && appOf(it.tab) === app && !seen.has(it.entryId))
         .sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0));
       for (const it of items) {
+        if (app === 'zpt' && similarZpt(it)) continue;
         seen.add(it.entryId);
         out.push({ ...it, app, peekId: ed.peekId, createdAt: ed.createdAt, editionValid: ed.valid !== false, current: ed.peekId === currentId });
+      }
+    }
+    return out;
+  }
+
+  function normalHistoryList() {
+    const secretNorms = entriesFor('secret')
+      .map((e) => String(e.title || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase())
+      .filter(Boolean);
+    const out = [];
+    const seen = new Set();
+    for (const ed of ownerEditions()) {
+      for (const h of (ed.normalHistory || [])) {
+        const t = String(h?.title || '').trim();
+        const norm = t.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+        if (!norm || seen.has(norm)) continue;
+        if (secretNorms.some((sn) => sn === norm || (sn.length >= 4 && norm.includes(sn)) || (norm.length >= 4 && sn.includes(norm)))) continue;
+        seen.add(norm);
+        out.push({ title: t, domain: String(h.domain || 'zearch.io').trim() || 'zearch.io', when: String(h.when || '어제').trim() });
       }
     }
     return out;
@@ -532,7 +572,8 @@
     getAvatarFor,
     speakerList,
     patternForRoom,
-    captureAccent
+    captureAccent,
+    normalHistoryList
   });
 
   function viewKey() {
@@ -676,44 +717,24 @@
     if (!screen) return { fromRect: null, release: () => {} };
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const accent = captureAccent();
-    const evEl = findEvidenceEl(appId) || screen;
     const sr = screen.getBoundingClientRect();
-    const er = evEl.getBoundingClientRect();
-    const fromRect = er.width > 0 ? er : sr;
+    const fromRect = sr;
     if (reduced) return { fromRect, release: () => {} };
 
     screen.style.setProperty('--cap-accent', accent);
-    screen.classList.add('c-hitstop');
-    const dim = document.createElement('div');
-    dim.className = 'c-dim';
-    const pulse = document.createElement('div');
-    pulse.className = 'c-pulse';
-    const scan = document.createElement('div');
-    scan.className = 'c-scan';
-    const brk = document.createElement('div');
-    brk.className = 'c-brackets';
-    const pad = 6;
-    brk.style.left = Math.max(6, er.left - sr.left - pad) + 'px';
-    brk.style.top = Math.max(6, er.top - sr.top - pad) + 'px';
-    brk.style.width = Math.min(sr.width - 12, er.width + pad * 2) + 'px';
-    brk.style.height = Math.min(sr.height - 12, Math.max(36, er.height + pad * 2)) + 'px';
-    brk.innerHTML = '<i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>';
-    screen.append(dim, pulse, scan, brk);
-    requestAnimationFrame(() => brk.classList.add('lock'));
+    const flash = document.createElement('div');
+    flash.className = 'c-full-flash';
+    const frame = document.createElement('div');
+    frame.className = 'c-full-frame';
+    screen.append(flash, frame);
+    requestAnimationFrame(() => frame.classList.add('snap'));
 
     return {
       fromRect,
       release: (didFly) => {
-        screen.classList.remove('c-hitstop');
-        dim.remove();
-        pulse.remove();
-        scan.remove();
-        brk.remove();
+        flash.remove();
+        frame.remove();
         if (didFly) {
-          const drop = document.createElement('div');
-          drop.className = 'c-shot-drop';
-          screen.appendChild(drop);
-          setTimeout(() => drop.remove(), 170);
           const rim = document.createElement('div');
           rim.className = 'c-rim';
           screen.appendChild(rim);
@@ -727,28 +748,45 @@
     if (!fromRect || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     const iframe = document.querySelector('iframe[src*="frame.pingpong.ai"], iframe');
     const ir = iframe ? iframe.getBoundingClientRect() : { left: 24, top: 80, width: 412, height: window.innerHeight - 120 };
-    const tx = composerRect ? (ir.left + composerRect.left + 12) : (ir.left + 20);
-    const ty = composerRect ? (ir.top + composerRect.top - 56) : (ir.top + ir.height - 120);
+    const tx = composerRect ? (ir.left + composerRect.left + Math.min(composerRect.width * 0.42, 160)) : (ir.left + ir.width * 0.45);
+    const ty = composerRect ? (ir.top + composerRect.top + 18) : (ir.top + ir.height - 64);
     const accent = captureAccent();
-    const w = 78, h = 104;
-    const sx = fromRect.left + fromRect.width / 2 - w / 2;
-    const sy = fromRect.top + fromRect.height / 2 - h / 2;
-    const dx = (tx + 18 - w / 2) - sx;
-    const dy = (ty + 25 - h / 2) - sy;
+    const screenRect = shadow?.querySelector('.screen')?.getBoundingClientRect() || fromRect;
+    const w = 132, h = 228;
+    const sx = screenRect.left + screenRect.width / 2 - w / 2;
+    const sy = screenRect.top + screenRect.height / 2 - h / 2;
+    const dx = (tx - w / 2) - sx;
+    const dy = (ty - h / 2) - sy;
+    const midX = dx * 0.46;
+    const midY = dy * 0.42 - 54;
 
     const g = document.createElement('div');
-    g.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:${w}px;height:${h}px;z-index:2147483647;pointer-events:none;background:#0a0a0e;border:1.5px solid ${accent};border-radius:11px;padding:7px 6px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;box-shadow:0 16px 36px rgba(0,0,0,.68);will-change:transform,opacity;`;
-    const bar = '<div style="height:3px;width:44%;background:rgba(255,255,255,.26);border-radius:2px;margin:0 auto 2px;"></div>';
-    const l1 = '<div style="height:4px;width:78%;background:rgba(255,255,255,.16);border-radius:2px;"></div>';
-    const l2 = '<div style="height:4px;width:62%;background:rgba(124,103,255,.52);border-radius:2px;align-self:flex-end;"></div>';
-    const hi = `<div style="height:9px;width:100%;border-radius:3px;border:1px solid ${accent};background:${accent}26;margin-top:auto;"></div>`;
-    g.innerHTML = appId === 'secret' ? (bar + hi + l1 + l1) : (bar + l1 + l2 + hi);
+    g.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:${w}px;height:${h}px;z-index:2147483647;pointer-events:none;background:#0b0b10;border:2.5px solid rgba(255,255,255,.92);border-radius:22px;padding:10px 9px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;box-shadow:0 24px 56px rgba(0,0,0,.78), 0 0 28px ${accent}66;will-change:transform,opacity;`;
+    const pill = '<div style="height:6px;width:42%;background:#1f1f26;border-radius:99px;margin:0 auto 4px;"></div>';
+    const b1 = '<div style="height:18px;width:74%;background:#2e2e34;border-radius:10px;align-self:flex-end;"></div>';
+    const b2 = '<div style="height:10px;width:88%;background:rgba(255,255,255,.22);border-radius:5px;"></div>';
+    const b3 = '<div style="height:10px;width:68%;background:rgba(255,255,255,.14);border-radius:5px;"></div>';
+    const hi = `<div style="height:26px;width:100%;border-radius:8px;border:1px solid ${accent};background:${accent}33;margin-top:auto;"></div>`;
+    g.innerHTML = appId === 'secret'
+      ? (pill + '<div style="height:14px;width:100%;border-radius:99px;background:#26272c;"></div>' + hi + b2 + b3)
+      : (pill + b1 + b2 + b3 + b1 + hi);
     document.body.appendChild(g);
     const anim = g.animate([
-      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-      { transform: `translate(${dx}px, ${dy}px) scale(0.46)`, opacity: 0.94 }
-    ], { duration: 255, easing: 'cubic-bezier(.18,.95,.25,1)', fill: 'forwards' });
-    anim.onfinish = () => g.remove();
+      { transform: 'translate(0, 0) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
+      { transform: `translate(${midX}px, ${midY}px) scale(0.76) rotate(-4deg)`, opacity: 1, offset: 0.42 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0.28) rotate(-2deg)`, opacity: 0.18, offset: 1 }
+    ], { duration: 580, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' });
+    anim.onfinish = () => {
+      g.remove();
+      const ring = document.createElement('div');
+      ring.style.cssText = `position:fixed;left:${tx - 28}px;top:${ty - 28}px;width:56px;height:56px;border-radius:50%;z-index:2147483647;pointer-events:none;border:2.5px solid ${accent};box-shadow:0 0 20px ${accent}88;`;
+      document.body.appendChild(ring);
+      const rAnim = ring.animate([
+        { transform: 'scale(0.35)', opacity: 0.95 },
+        { transform: 'scale(1.55)', opacity: 0 }
+      ], { duration: 360, easing: 'ease-out', fill: 'forwards' });
+      rAnim.onfinish = () => ring.remove();
+    };
   }
 
   // --- 3x3 패턴 드래그 ---
@@ -977,7 +1015,7 @@
       ? explicitIdx
       : (ui.snap?.entryId === entryId ? (Number(ui.snap.actionIdx) || 0) : 0);
     if (ui.snap && ui.snap.entryId === entryId) {
-      ui.snap = null;
+      ui.snap.actionIdx = chosenIdx;
       render();
     }
     const t0 = Date.now();
@@ -1024,11 +1062,11 @@
     } else if (sourceRect) {
       flyEvidenceToComposer(sourceRect, entry.app, res.composerRect || null);
     } else {
-      const ev = findEvidenceEl(entry.app) || shadow?.querySelector('.screen');
-      if (ev) flyEvidenceToComposer(ev.getBoundingClientRect(), entry.app, res.composerRect || null);
+      const sc = shadow?.querySelector('.screen');
+      if (sc) flyEvidenceToComposer(sc.getBoundingClientRect(), entry.app, res.composerRect || null);
     }
     if (window.innerWidth < 860) {
-      setTimeout(() => { ui.collapsed = true; render(); }, 420);
+      setTimeout(() => { ui.collapsed = true; render(); }, 620);
     }
     render();
     showMiniToast('채팅 입력창에 옮겼어요', { tone: 'vio' });
@@ -1197,6 +1235,10 @@
       showMiniToast('남겨진 검색 기록만 열 수 있어요');
       return;
     }
+    if (action === 'zr-history-item') {
+      showMiniToast('예전 일반 검색 기록이에요 · 시크릿 탭에서 단서를 확인해 보세요');
+      return;
+    }
     if (action === 'open-entry') {
       const entry = findEntry(dataset.entry);
       if (!entry || entry.app !== ui.activeApp) return;
@@ -1220,7 +1262,7 @@
       return;
     }
     if (action === 'capture-screen') {
-      if (ui.capturing) return;
+      if (ui.capturing || ui.probeBusy) return;
       const entry = captureTarget();
       if (!entry) return;
       ui.conflict = null;
@@ -1231,7 +1273,7 @@
         render();
         return;
       }
-      // 스텔스 셔터 3단계: 반동·미세 떨림 + 얇은 스캔·뷰파인더 잠금 → 아이폰 썸네일 접힘과 함께 고르기 시트 오픈
+      // 화면 전체 스마트폰 스크린샷 플래시 → 고르기 시트 오픈
       ui.capturing = true;
       const hitStop = startHitStop(entry.app);
       setTimeout(() => {
@@ -1239,15 +1281,21 @@
         hitStop.release(true);
         ui.snap = { entryId: entry.entryId, app: entry.app, actionIdx: 0, fresh: true };
         render();
-      }, 190);
+      }, 240);
       return;
     }
     if (action === 'choose-move' && dataset.entry) {
+      if (ui.probeBusy) return;
       const idx = Number(dataset.idx) || 0;
+      // 이미 쓰던 글 충돌 확인 바가 떠 있을 땐 깜빡이거나 닫지 않고 선택지 강조만 즉시 전환한다
+      if (ui.conflict && ui.conflict.entryId === dataset.entry && ui.snap && ui.snap.entryId === dataset.entry) {
+        ui.snap.actionIdx = idx;
+        render();
+        return;
+      }
       ui.conflict = null;
       ui.snapError = '';
-      const sourceRect = el?.getBoundingClientRect ? el.getBoundingClientRect() : null;
-      await prepareProbe(dataset.entry, null, null, sourceRect, idx);
+      await prepareProbe(dataset.entry, null, null, null, idx);
       return;
     }
     if (action === 'pick-snap-action' && ui.snap) {
@@ -1266,7 +1314,9 @@
     }
     if (action === 'prepare-probe') { await prepareProbe(dataset.entry); return; }
     if (action === 'overwrite-confirm' && ui.conflict?.overwriteToken) {
-      await prepareProbe(ui.conflict.entryId, ui.conflict.overwriteToken);
+      if (ui.probeBusy) return;
+      const idx = ui.snap?.entryId === ui.conflict.entryId ? (Number(ui.snap.actionIdx) || 0) : 0;
+      await prepareProbe(ui.conflict.entryId, ui.conflict.overwriteToken, null, null, idx);
       return;
     }
     if (action === 'overwrite-cancel') { ui.conflict = null; render(); return; }

@@ -44,7 +44,8 @@
       getAvatarFor,
       speakerList,
       patternForRoom,
-      captureAccent
+      captureAccent,
+      normalHistoryList
     } = ctx;
 
   const WP_AUTO = ['midnight', 'crimson', 'forest', 'dusk', 'sunset', 'obsidian'];
@@ -324,16 +325,19 @@
       </div>`;
   }
 
-  // --- Stage 4A: ZPT (좌상단 메뉴 버튼 하나 · 사이드바의 지난 세션이 실제로 열린다) ---
+  // --- Stage 4A: ZPT (실제 iOS ChatGPT 1:1 — 좌상단 메뉴, 중앙 ZPT 필, 우상단 유리 알약, 하단 + & 흰색 보이스 버튼) ---
   function renderZptApp(owner, entry, list) {
     const turns = Array.isArray(entry.turns) && entry.turns.length
       ? entry.turns
       : [{ role: 'user', text: entry.body || entry.preview }];
     return `
       <div class="ios-bar">
-        <button class="gl-cir" data-action="to-home" title="홈으로" aria-label="홈으로">${G.back}</button>
-        <div class="zpt-head-mid">${G.sparkViolet}<span>ZPT</span></div>
         <button class="gl-cir" data-action="toggle-zpt-drawer" title="이전 대화" aria-label="이전 대화">${G.menu2}</button>
+        <button class="zpt-head-pill" data-action="toggle-zpt-drawer" title="이전 대화 열기"><span>ZPT</span>${G.chevR}</button>
+        <div class="gl-pill zpt-top-pill">
+          <span class="gl-seg dim" aria-hidden="true">${G.compose}</span>
+          <button class="gl-seg" data-action="to-home" title="홈으로" aria-label="홈으로">${G.homeIc}</button>
+        </div>
       </div>
       <div class="ap-scroll zpt-scroll" data-scroll="main">
         <div class="zpt-stamp">${esc(whenOf(entry) || stampOf(entry.createdAt))}</div>
@@ -347,18 +351,19 @@
         </div>
       </div>
       <div class="zpt-comp-wrap" aria-hidden="true">
+        <span class="zpt-comp-plus">${G.plus}</span>
         <div class="zpt-comp">
-          <span class="zpt-comp-ic">${G.plus}</span>
-          <span class="zpt-comp-ph">메시지 보내기</span>
+          <span class="zpt-comp-ph">무엇이든 물어보세요</span>
           <span class="zpt-comp-ic">${G.mic}</span>
+          <span class="zpt-comp-wave">${G.wave}</span>
         </div>
       </div>
       ${ui.zptDrawerOpen ? `
         <div class="zpt-drawer-backdrop" data-action="toggle-zpt-drawer">
           <div class="zpt-drawer" data-stop="1">
             <div class="zpt-dr-nav">
-              <button class="zpt-dr-top" data-action="to-home">${G.homeIc}<span>홈</span></button>
               <div class="zpt-dr-top">${G.sparkViolet}<span>ZPT</span></div>
+              <button class="zpt-dr-top" data-action="to-home">${G.homeIc}<span>홈</span></button>
               <div class="zpt-dr-top dim">${G.grid4}<span>더 보기</span></div>
             </div>
             <div class="zpt-dr-sec">채팅</div>
@@ -371,11 +376,12 @@
               `).join('')}
             </div>
             <div class="zpt-dr-foot" aria-hidden="true">
-              <span class="zpt-new-btn">${G.compose}<span>새 대화</span></span>
-              <div class="zpt-dr-right">
+              <div class="zpt-dr-searchbar">
                 <span class="zpt-dr-srch">${G.search}</span>
+                <span>검색</span>
                 <span class="zpt-dr-init">${esc(owner.slice(0, 1))}</span>
               </div>
+              <span class="zpt-dr-compose">${G.compose}</span>
             </div>
           </div>
         </div>` : ''}`;
@@ -384,36 +390,31 @@
   function renderHistoryRows(list) {
     const q = ui.historyQuery.trim().toLowerCase();
     const rows = q
-      ? list.filter((e) => `${e.title} ${e.postTitle || ''} ${e.domain || ''}`.toLowerCase().includes(q))
+      ? list.filter((e) => `${e.title} ${e.domain || ''}`.toLowerCase().includes(q))
       : list;
-    if (!rows.length) return '<div class="hist-empty">일치하는 기록이 없어요.</div>';
+    if (!rows.length) {
+      return `<div class="hist-empty">${q ? '일치하는 기록이 없어요.' : '저장된 일반 방문 기록이 없어요.'}</div>`;
+    }
     return rows.map((e) => {
       const dom = String(e.domain || '').trim();
       const isWeb = dom && dom !== 'zearch.io';
       return `
-        <button class="hist-row" data-action="open-entry" data-from="history" data-entry="${esc(e.entryId)}">
-          <span class="hist-ic">${G.search}</span>
+        <button class="hist-row" data-action="zr-history-item">
+          <span class="hist-ic">${G.clock}</span>
           <div class="hist-mid">
-            <div class="hist-t">${esc(isWeb ? (e.postTitle || e.title) : e.title)}</div>
-            <div class="hist-sub">${esc(isWeb ? dom : '검색')}</div>
+            <div class="hist-t">${esc(e.title)}</div>
+            <div class="hist-sub">${esc(isWeb ? dom : '일반 검색')}</div>
           </div>
-          <span class="hist-tm">${esc(whenOf(e))}</span>
+          <span class="hist-tm">${esc(e.when || '어제')}</span>
         </button>`;
     }).join('');
   }
 
-  // --- Stage 4B: 시크릿 탭 (세로형 미니 Zearch 프리뷰 <-> 같은 검색의 결과 페이지) ---
+  // --- Stage 4B: 시크릿 탭 (실제 iOS Chrome 1:1 — 상단 시크릿/일반기록 세그먼트 단일 전환, 시크릿 기록 비저장) ---
   function relatedSecretQueries(entry, list, limit = 4) {
     const curTitle = String(entry.title || '').trim();
     const out = [];
     const seen = new Set(curTitle ? [curTitle] : []);
-    for (const e of list) {
-      const t = String(e.title || '').trim();
-      if (e.entryId !== entry.entryId && t && !seen.has(t)) {
-        out.push({ q: t, entryId: e.entryId });
-        seen.add(t);
-      }
-    }
     const words = curTitle.split(/\s+/).filter(Boolean);
     if (words.length >= 3) {
       const candidates = [
@@ -424,7 +425,7 @@
       ];
       for (const q of candidates) {
         if (q.length >= 4 && !seen.has(q)) {
-          out.push({ q, entryId: null });
+          out.push({ q });
           seen.add(q);
         }
       }
@@ -433,7 +434,7 @@
       if (postWords.length >= 2) {
         const q = postWords.slice(0, 3).join(' ');
         if (q.length >= 4 && !seen.has(q)) {
-          out.push({ q, entryId: null });
+          out.push({ q });
           seen.add(q);
         }
       }
@@ -442,6 +443,10 @@
   }
 
   function renderSecretApp(entry, list) {
+    const openTabs = list.filter((e) => e.current);
+    const visibleTabs = openTabs.length ? openTabs : list.slice(0, 2);
+    const normHist = normalHistoryList();
+
     if (ui.secretView === 'detail' || ui.detail.secret) {
       const aiLead = String(entry.preview || '').trim() || String(entry.body || '').trim();
       const aiSub = String(entry.body || '').trim();
@@ -449,8 +454,8 @@
       const snippet = aiSub && aiSub !== aiLead ? aiSub : '';
       const rel = relatedSecretQueries(entry, list, 4);
       const relHtml = rel.map((r) => `
-        <button class="zr-rel-row ${r.entryId ? 'seen' : ''}" data-action="${r.entryId ? 'open-entry' : 'zr-suggest'}" ${r.entryId ? `data-from="tabs" data-entry="${esc(r.entryId)}"` : ''}>
-          <i>${r.entryId ? G.clock : G.search}</i>
+        <button class="zr-rel-row" data-action="zr-suggest">
+          <i>${G.search}</i>
           <span>${esc(r.q)}</span>
           <em class="zr-rel-arr">${G.chevR}</em>
         </button>`).join('');
@@ -500,40 +505,37 @@
         </div>
         <div class="zr-foot">
           <button class="zr-f-btn" data-action="close-detail" title="돌아가기" aria-label="돌아가기">${G.arrowLeft}</button>
-          <button class="zr-hist-link" data-action="open-secret-history">방문 기록</button>
-          <button class="zr-f-btn" data-action="to-secret-tabs" title="시크릿 탭"><i class="chr-cnt">${list.filter((x) => x.current).length || 1}</i></button>
+          <span class="zr-inc-pill">${G.mask}<span>시크릿 모드</span></span>
+          <button class="zr-f-btn" data-action="to-secret-tabs" title="시크릿 탭 목록"><i class="chr-cnt">${visibleTabs.length || 1}</i></button>
         </div>`;
     }
+
+    const segBar = (activeMode) => `
+      <div class="ios-bar">
+        <span class="bar-sp"></span>
+        <div class="chr-seg" role="tablist" aria-label="브라우저 탭 전환">
+          <button class="chr-seg-btn ${activeMode === 'tabs' ? 'on' : ''}" role="tab" aria-selected="${activeMode === 'tabs'}" data-action="to-secret-tabs" title="시크릿 탭" aria-label="시크릿 탭">${G.mask}</button>
+          <button class="chr-seg-btn ${activeMode === 'history' ? 'on' : ''}" role="tab" aria-selected="${activeMode === 'history'}" data-action="open-secret-history" title="일반 방문 기록" aria-label="일반 방문 기록">${G.clock}</button>
+        </div>
+        <button class="gl-done" data-action="to-home">완료</button>
+      </div>`;
 
     if (ui.secretView === 'history') {
       return `
-        <div class="ios-bar">
-          <button class="gl-cir" data-action="to-secret-tabs" title="시크릿 탭" aria-label="시크릿 탭">${G.back}</button>
-          <span class="bar-sp"></span>
-          <button class="gl-done" data-action="to-home">완료</button>
-        </div>
+        ${segBar('history')}
         <div class="ap-scroll hist-scroll" data-scroll="main">
-          <h1 class="zt-h1">인터넷</h1>
-          <div class="zt-sub">최근 기록 · ${list.length}개</div>
+          <h1 class="zt-h1">방문 기록</h1>
+          <div class="hist-inc-note">${G.mask}<span>시크릿 탭에서 검색한 내용은 여기에 저장되지 않아요</span></div>
           <div class="hist-search">
             <span class="zr-s-ic">${G.search}</span>
-            <input class="hist-inp" type="text" data-action="history-filter" placeholder="검색" value="${esc(ui.historyQuery)}" />
+            <input class="hist-inp" type="text" data-action="history-filter" placeholder="일반 방문 기록 검색" value="${esc(ui.historyQuery)}" />
           </div>
-          <div class="zt-card">${renderHistoryRows(list)}</div>
+          <div class="zt-card">${renderHistoryRows(normHist)}</div>
         </div>`;
     }
 
-    const openTabs = list.filter((e) => e.current);
-    const visibleTabs = openTabs.length ? openTabs : list.slice(0, 2);
     return `
-      <div class="ios-bar">
-        <button class="gl-cir" data-action="to-home" title="홈으로" aria-label="홈으로">${G.back}</button>
-        <div class="chr-seg" aria-hidden="true">
-          <span class="chr-seg-on">${G.mask}</span>
-          <span class="chr-seg-off"><i class="chr-cnt">${visibleTabs.length}</i></span>
-        </div>
-        <span class="bar-sp"></span>
-      </div>
+      ${segBar('tabs')}
       <div class="ap-scroll chr-scroll" data-scroll="main">
         <div class="chr-grid">
           ${visibleTabs.map((e) => {
@@ -564,13 +566,8 @@
           }).join('')}
         </div>
       </div>
-      <div class="chr-foot">
-        <button class="chr-hist-btn" data-action="open-secret-history">
-          <span class="chr-hist-ic">${G.search}</span>
-          <span>기록</span>
-          ${list.length ? `<i class="chr-hist-cnt">${list.length}</i>` : ''}
-        </button>
-        <button class="gl-done" data-action="to-home">완료</button>
+      <div class="chr-foot-clean">
+        <span class="chr-inc-note">${G.mask}<span>시크릿 탭 ${visibleTabs.length}개 · 방문 기록에 남지 않음</span></span>
       </div>`;
   }
 
@@ -580,17 +577,18 @@
       return `
         <div class="ios-bar">
           <button class="gl-cir" data-action="to-home" title="홈으로" aria-label="홈으로">${G.back}</button>
-          <div class="dr-nav-name">메시지</div>
+          <span></span>
           <span class="bar-sp"></span>
         </div>
         <div class="ap-scroll ml-scroll" data-scroll="main">
+          <div class="nl-big-t">메시지</div>
           <div class="ios-srch" aria-hidden="true">${G.search}<span>검색</span></div>
           <div class="ml-list">
             ${list.map((e) => {
               const name = e.contact || e.title;
               return `
               <button class="ml-row ${e.entryId === entry.entryId ? 'rep' : ''}" data-action="open-entry" data-entry="${esc(e.entryId)}">
-                <div class="ml-av">${esc(name.slice(0, 1))}</div>
+                <div class="ml-av ${e.primary ? 'violet' : ''}">${esc(name.slice(0, 1))}</div>
                 <div class="ml-mid">
                   <div class="ml-top">
                     <span class="ml-name">${esc(name)}</span>
@@ -612,7 +610,10 @@
     return `
       <div class="ios-bar">
         <button class="gl-cir" data-action="close-detail" title="메시지 목록" aria-label="메시지 목록">${G.back}</button>
-        <div class="dr-nav-name">${esc(name)}</div>
+        <div class="dr-nav-pill">
+          <span class="dr-nav-av ${entry.primary ? 'violet' : ''}">${esc(name.slice(0, 1))}</span>
+          <span class="dr-nav-name">${esc(name)}</span>
+        </div>
         <span class="bar-sp"></span>
       </div>
       <div class="ap-scroll dr-scroll" data-scroll="main">
@@ -689,7 +690,7 @@
 
     return `
       <div class="ios-bar">
-        <button class="gl-cir" data-action="close-detail" title="메모 목록" aria-label="메모 목록">${G.back}</button>
+        <button class="gl-cir nl-back-gold" data-action="close-detail" title="메모 목록" aria-label="메모 목록">${G.back}</button>
         <span></span>
         <div class="gl-pill" aria-hidden="true">
           <span class="gl-seg">${G.share}</span>
@@ -873,7 +874,7 @@
           </div>
           <div class="pk-list">
             ${actions.map((a, i) => `
-              <button class="pk-item ${isConflict && ui.snap.actionIdx === i ? 'on' : ''}" data-action="choose-move" data-entry="${esc(entry.entryId)}" data-idx="${i}" ${ui.probeBusy ? 'disabled' : ''}>
+              <button class="pk-item ${(isConflict || ui.probeBusy) && ui.snap.actionIdx === i ? 'on' : ''}" data-action="choose-move" data-entry="${esc(entry.entryId)}" data-idx="${i}" ${ui.probeBusy ? 'disabled' : ''}>
                 <div class="pk-it-top">
                   <span class="pk-it-lbl">${esc(a.label)}</span>
                   <span class="pk-it-go" aria-hidden="true">↗</span>

@@ -825,7 +825,7 @@ test('시점이 뒤집혀 캐릭터가 유저 이름을 부르는 행동 대사�
     { label: '장난', line: '*우산을 살짝 기울이며* "비 더 오기 전에 커피나 한잔 살까?"' }
   ];
   const res = validatePhoneOutput(raw, inp);
-  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['떠보기', '장난']);
+  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['은근히 떠보기', '장난으로 흔들기']);
 });
 
 test('메시지+ 초고와 시크릿 요약에 3인칭 해설체(~하는 중이다)나 가게 직원 말투가 섞이면 차단한다', () => {
@@ -1120,5 +1120,36 @@ test('frame-bridge 플러그인 타일은 열린 모달 다이얼로그 밖의 �
     chrome: { runtime: { sendMessage: () => Promise.resolve(), onMessage: { addListener() {} } } }
   }, { filename: 'frame-bridge.js' });
   assert.equal(cloned, 0, '모달 다이얼로그가 열리지 않았을 때는 어떤 버튼도 복제하지 않아야 한다');
+});
+
+test('ZPT 부속 항목이 대표 항목과 제목이 비슷하면 중복을 걸러내고, 일반 방문 기록에는 시크릿 검색어가 섞이지 않는다', () => {
+  const raw = fixture();
+  raw.zpt = [
+    raw.zpt[0],
+    { ...raw.zpt[0], title: `${raw.zpt[0].title} 고민`, body: '다른 질문 본문입니다.' }
+  ];
+  raw.normalHistory = [
+    { title: raw.secret[0].title, domain: 'zearch.io', when: '방금' },
+    { title: '강남역 조용한 카페 추천', domain: 'map.zearch.io', when: '어제' },
+    { title: '비 오는 날 드라이브 코스', domain: 'zearch.io', when: '2일 전' }
+  ];
+  const res = validatePhoneOutput(raw, input);
+  assert.equal(res.zpt.length, 1, '제목이 비슷한 ZPT 중복 세션은 제거된다');
+  assert.deepEqual(
+    res.normalHistory.map((h) => h.title),
+    ['강남역 조용한 카페 추천', '비 오는 날 드라이브 코스'],
+    '시크릿 검색어는 일반 방문 기록에서 제외되고 일반 검색어만 남는다'
+  );
+});
+
+test('딱딱한 2~3글자 액션 라벨(모른척·도발·압박)은 자연스러운 한국어 행동 구절로 정규화된다', () => {
+  const raw = fixture();
+  raw.memo[0].actions = [
+    { label: '모른척', line: '*가볍게 웃으며* "아까부터 소매만 자꾸 만지네. 무슨 일 있어?"' },
+    { label: '도발', line: '*고개를 갸웃하며* "그렇게 싫어하면서 왜 자꾸 내 쪽을 봐?"' },
+    { label: '압박', line: '*한 걸음 다가서며* "비 더 오기 전에 그냥 바로 대답해 봐."' }
+  ];
+  const res = validatePhoneOutput(raw, input);
+  assert.deepEqual(res.memo[0].actions.map((a) => a.label), ['모른 척 떠보기', '가볍게 도발하기', '빈틈 압박하기']);
 });
 
