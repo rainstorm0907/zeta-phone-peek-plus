@@ -1195,3 +1195,58 @@ test('메시지+ 액션 대사가 제3자(contact)에게 말을 걸거나 본편
   assert.deepEqual(res.draft[0].actions.map((a) => a.label), ['가볍게 확인하기']);
 });
 
+test('Worker 1차 검증 결과를 클라이언트 2차 검증에 그대로 통과시켜도 시크릿·닫힌 탭·일반 기록·잠긴 메모·6턴 ZPT가 모두 보존된다', () => {
+  const raw = fixture();
+  raw.zpt[0].turns = [
+    ...raw.zpt[0].turns,
+    { role: 'owner', text: '아니 그런 뜻 아닌데 됐어' },
+    { role: 'zpt', text: '알겠어요. 마음이 정리되면 언제든 편하게 다시 말씀해 주세요.' }
+  ];
+  raw.secret = [
+    raw.secret[0],
+    { ...raw.secret[0], title: '지하철 막차 시간표', body: '막차 시간은 노선마다 다릅니다.', postTitle: '서울 막차 정리' },
+    { ...raw.secret[0], title: '위치공유 알림 끄는 법', body: '실시간 공유 알림은 기본 활성화되어 있습니다.', postTitle: '위치공유 설정 가이드' }
+  ];
+  raw.normalHistory = [
+    { title: '성수동 조용한 카페', domain: 'map.zearch.io', when: '어제' },
+    { title: '주말 비 예보', domain: 'weather.zearch.io', when: '2일 전' }
+  ];
+  raw.memo = [
+    { ...raw.memo[0], locked: false },
+    { ...raw.memo[0], title: '비밀 메모', body: '~~예전 계획~~\n새 계획', locked: true }
+  ];
+  const workerRes = validatePhoneOutput(raw, input);
+  const clientRes = validatePhoneOutput(workerRes, input);
+  assert.equal(clientRes.secret.length, 3, '프록시 2차 검증 후에도 시크릿 탭 3개가 모두 유지된다');
+  assert.equal(clientRes.secret[2].closedTab, true, '3번째 닫힌 시크릿 탭 표시가 유지된다');
+  assert.equal(clientRes.zpt[0].turns.length, 6, '6턴 ZPT 대화가 유지된다');
+  assert.equal(clientRes.normalHistory.length, 2, '별개 일반 방문 기록이 유지된다');
+  assert.equal(clientRes.memo[1].locked, true, '잠긴 메모 상태가 유지된다');
+});
+
+test('짧은 제3자 답장 복붙(제가 모실게요), 조사 결합 폰·문자 메타어(문자라도·폰이라니), 탈락한 시크릿 검색어의 일반 기록 혼입을 모두 차단한다', () => {
+  const raw = fixture();
+  raw.draft[0].exchange = [
+    { from: 'other', text: '제가 모실게요' },
+    { from: 'me', text: '아니 됐어' }
+  ];
+  raw.draft[0].probeLine = '*웃으며* "제가 모실게요."';
+  raw.draft[0].actions = [
+    { label: '은근히 떠보기', line: '*고개를 갸웃하며* "제가 모실게요."' },
+    { label: '정곡 찔러보기', line: '*눈을 맞추며* "문자라도 하지 그랬어?"' },
+    { label: '빈틈 압박하기', line: '*픽 웃으며* "폰이라니, 그게 무슨 소리야?"' }
+  ];
+  raw.secret = [
+    raw.secret[0],
+    { ...raw.secret[0], title: '탈락한 비밀 검색어', body: '확인하는 중이다.' }
+  ];
+  raw.normalHistory = [
+    { title: '탈락한 비밀 검색어', domain: 'zearch.io', when: '방금' },
+    { title: '학교 도서관 운영시간', domain: 'school.zearch.io', when: '어제' }
+  ];
+  const res = validatePhoneOutput(raw, input);
+  assert.equal(res.draft[0].actions.length, 0, '짧은 제3자 복붙과 문자라도·폰이라니는 전부 차단된다');
+  assert.equal(res.draft[0].probeLine, '', 'probeLine도 짧은 제3자 복붙을 차단한다');
+  assert.deepEqual(res.normalHistory.map((h) => h.title), ['학교 도서관 운영시간'], '탈락한 시크릿 검색어도 일반 방문 기록에 섞이지 않는다');
+});
+

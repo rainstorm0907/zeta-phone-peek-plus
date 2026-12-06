@@ -350,7 +350,9 @@ async function testPhone({ tab, panel, text, has, click, action, frameEval, prov
   // 충돌 확인 바가 뜬 상태에서 다른 선택지를 여러 번 눌러도 시트가 닫히거나 깜빡이지 않는다
   if (await has('.pk-item[data-idx="1"]')) {
     await click('.pk-item[data-idx="1"]');
+    await until(() => has(action('overwrite-confirm')), 'fresh overwrite token issued for switched card 1');
     await click('.pk-item[data-idx="0"]');
+    await until(() => has(action('overwrite-confirm')), 'fresh overwrite token issued after switching back to card 0');
     assert.equal(await has('.pk-sheet'), true, 'picker stays open while switching cards in conflict state');
     assert.equal(await has(action('overwrite-confirm')), true, 'conflict bar stays steady without flicker');
   }
@@ -408,6 +410,7 @@ async function testPhone({ tab, panel, text, has, click, action, frameEval, prov
       await until(async () => (await text()).includes('시크릿 탭에서 검색한 내용은 여기에 저장되지 않아요'), 'incognito history separation notice');
       assert.equal((await text()).includes('성수동 조용한 카페 추천'), true, 'separate regular browsing history is shown');
       assert.equal((await text()).includes(expected), false, 'incognito query must not appear in regular history');
+      assert.equal(await has('.side-cap'), false, 'capture button is hidden in regular browsing history');
       await click(action('to-secret-tabs'));
     } else {
       assert.equal(await has('.ios-kbd'), false);
@@ -419,7 +422,7 @@ async function testPhone({ tab, panel, text, has, click, action, frameEval, prov
         assert.match(await text(), /잠겨 있음/u, 'locked memo hides preview in list');
         await click('.nl-item.locked');
         await until(() => has(action('unlock-memo')), 'locked memo shows unlock gate');
-        assert.equal(await has('.side-cap.on'), false, 'locked memo cannot highlight capture before unlock');
+        assert.equal(await has('.side-cap'), false, 'locked memo hides capture button completely before unlock');
         await click(action('unlock-memo'));
         await until(() => has('.mm-del'), 'unlocked memo reveals body with strikethrough line');
         await click(action('close-detail'));

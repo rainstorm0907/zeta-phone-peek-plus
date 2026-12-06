@@ -85,6 +85,7 @@
   let enterCls = '';
   let peekReq = 0;
   let silentReq = 0;
+  let snapGen = 0;
   let miniToastTimer = null;
   let trayNudgeTimer = null;
 
@@ -417,7 +418,7 @@
       const snippet = String(primaryDraft.body || primaryDraft.subtitle || '').replace(/\s+/g, ' ').trim();
       if (snippet) return { app: `메시지 · ${who}`, when: whenOf(primaryDraft) || '방금', body: snippet };
     }
-    const memo = entriesFor('memo').find((e) => e.current);
+    const memo = entriesFor('memo').find((e) => e.current && !e.locked);
     if (memo) {
       const snippet = String(memo.body || memo.subtitle || memo.title || '').replace(/\s+/g, ' ').trim();
       if (snippet) return { app: `메모 · ${memo.title || '숨긴 메모'}`, when: whenOf(memo) || '방금', body: snippet };
@@ -531,6 +532,7 @@
     ui.pendingApp = null;
     resetAppNav();
     ui.snap = null;
+    snapGen += 1;
     ui.replyReady = null;
     ui.sheet = null;
     ui.sheetProvider = '';
@@ -553,6 +555,7 @@
     ui.secretFrom = 'tabs';
     ui.historyQuery = '';
     ui.zptDrawerOpen = false;
+    snapGen += 1;
     ui.conflict = null;
     ui.snapError = '';
   }
@@ -716,6 +719,7 @@
     if (!screen) return;
     screen.querySelector('.side-cap')?.remove();
     screen.insertAdjacentHTML('beforeend', renderSideCap());
+    screen.querySelector('.pk-veil')?.remove();
     screen.querySelector('.snap-card')?.remove();
     screen.querySelector('.snap-vignette')?.remove();
     screen.insertAdjacentHTML('beforeend', renderSnapThumb());
@@ -770,7 +774,9 @@
 
   function flyEvidenceToComposer(fromRect, appId, composerRect) {
     if (!fromRect || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    const iframe = document.querySelector('iframe[src*="frame.pingpong.ai"], iframe');
+    const iframe = document.querySelector('iframe[src*="frame.pingpong.ai"]')
+      || document.querySelector('iframe[title="scene"]')
+      || document.querySelector('iframe');
     const ir = iframe ? iframe.getBoundingClientRect() : { left: 24, top: 80, width: 412, height: window.innerHeight - 120 };
     const tx = composerRect ? (ir.left + composerRect.left + Math.min(composerRect.width * 0.42, 160)) : (ir.left + ir.width * 0.45);
     const ty = composerRect ? (ir.top + composerRect.top + 18) : (ir.top + ir.height - 64);
@@ -1033,6 +1039,7 @@
       return;
     }
     const r = route();
+    const mySnapGen = snapGen;
     ui.probeBusy = true;
     ui.snapError = '';
     const chosenIdx = Number.isInteger(explicitIdx)
@@ -1057,7 +1064,8 @@
       const waitLeft = Math.max(0, 150 - (Date.now() - t0));
       if (waitLeft > 0) await new Promise((resolve) => setTimeout(resolve, waitLeft));
     }
-    if (!sameRoute(r)) {
+    if (!sameRoute(r) || mySnapGen !== snapGen) {
+      ui.probeBusy = false;
       if (hitStop) hitStop.release(false);
       return;
     }
@@ -1283,6 +1291,7 @@
     if (action === 'open-entry') {
       const entry = findEntry(dataset.entry);
       if (!entry || entry.app !== ui.activeApp) return;
+      snapGen += 1;
       ui.snap = null; ui.conflict = null; ui.snapError = '';
       ui.sel[entry.app] = entry.entryId;
       if (entry.app === 'secret') {
@@ -1294,6 +1303,7 @@
       return;
     }
     if (action === 'close-detail') {
+      snapGen += 1;
       ui.snap = null; ui.conflict = null; ui.snapError = '';
       if (ui.activeApp === 'secret') {
         ui.secretView = ui.secretFrom || 'tabs';
@@ -1306,6 +1316,8 @@
       if (ui.capturing || ui.probeBusy) return;
       const entry = captureTarget();
       if (!entry) return;
+      if (entry.app === 'memo' && ui.detail.memo && entry.locked && !isMemoUnlocked(entry.entryId)) return;
+      snapGen += 1;
       ui.conflict = null;
       ui.snapError = '';
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1328,10 +1340,11 @@
     if (action === 'choose-move' && dataset.entry) {
       if (ui.probeBusy) return;
       const idx = Number(dataset.idx) || 0;
-      // 이미 쓰던 글 충돌 확인 바가 떠 있을 땐 깜빡이거나 닫지 않고 선택지 강조만 즉시 전환한다
+      // 이미 같은 선택지의 충돌 확인 바가 떠 있으면 그대로 유지, 다른 선택지라면 시트 깜빡임 없이 새 토큰만 즉시 갱신한다
       if (ui.conflict && ui.conflict.entryId === dataset.entry && ui.snap && ui.snap.entryId === dataset.entry) {
-        ui.snap.actionIdx = idx;
-        render();
+        if (ui.snap.actionIdx === idx) return;
+        ui.conflict.overwriteToken = null;
+        await prepareProbe(dataset.entry, null, null, null, idx);
         return;
       }
       ui.conflict = null;
@@ -1347,6 +1360,8 @@
       return;
     }
     if (action === 'dismiss-snap') {
+      snapGen += 1;
+      ui.probeBusy = false;
       ui.snap = null;
       ui.conflict = null;
       ui.snapError = '';

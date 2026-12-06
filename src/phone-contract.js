@@ -253,7 +253,7 @@ export const normalizedText = (s) => s.normalize('NFKC').toLowerCase().replace(/
 const probeMeta = /엿보|엿봤|몰래\s*(?:본|봤|읽|열|들여다)|훔쳐\s*(?:본|봤|읽)|플러그인|익스텐션|확장\s*프로그램|z\s*p\s*t|지피티|chat\s*gpt|시크릿\s*탭|검색\s*(?:기록|내역)|(?:찾아|검색해)\s*봤|임시\s*저장|미전송\s*초안|숨긴\s*메모|휴지통|ooc|out\s*of\s*character|(?:유저|사용자|플레이어|시스템)\s*[:：]/iu;
 const foldedMeta = /핸드폰엿보기|시크릿탭|검색기록|검색내역|임시저장|미전송초안|숨긴메모|플러그인|익스텐션|확장프로그램|지피티|zpt|chatgpt|ooc|폰(?:을|에|도)?(?:좀|잠깐)?(?:봤|본)|(?:앱|메모장)에서(?:봤|본)|보내려다(?:만|멈춘)/u;
 const labelMeta = /메모|검색|시크릿|초안|문자|임시\s*저장|zpt|지피티|폰|엿보/iu;
-const phoneTerms = ['폰', '핸드폰', '핸폰', '휴대폰', '스마트폰', '휴대전화', '화면', '앱', '메모', '메모장', '검색', '초안', '보내려다', '안보낸', '못보낸'];
+const phoneTerms = ['폰', '핸드폰', '핸폰', '휴대폰', '스마트폰', '휴대전화', '화면', '앱', '문자', '메시지', '메모', '메모장', '검색', '초안', '보내려다', '안보낸', '못보낸'];
 const hostileProbeSoft = /솔직히|숨기는\s*(?:거|것)|신경\s*쓰이|좋아하|질투|내\s*마음|나한테만|설레/u;
 const nextPhoneMeta = /폰\s*(?:을|에|도)?\s*(?:봤|본|훔|엿)|몰래\s*(?:봤|본|열)|들켰|눈치\s*챘|엿봤/u;
 const thirdPartyRole = /(?:비서|실장|팀장|대표|사장|이사|과장|부장|대리|선배|후배|선생|교수|기사|매니저|동료|친구|언니|오빠|형|누나|엄마|아빠|아버지|어머니|양부|동생|감독|코치|작가|변호사|의사|간호사|지원관|담당자|점장|사수)$/u;
@@ -305,7 +305,7 @@ function privateTokensOf(item, tab) {
 }
 function hasBlockedPhoneTerm(line, scene) {
   const rawTokens = line.normalize('NFKC').toLowerCase().match(/[가-힣a-z0-9]+/gu) || [];
-  const verbSuffix = /^(?:했|해|하|한|할|함|된|되|돼|본|봤|보|썼|써|쓰)/u;
+  const verbSuffix = /^(?:했|해|하|한|할|함|된|되|돼|본|봤|보|썼|써|쓰|이라니|이야|인데|이지|이면|이냐|인가|인걸|이든|이잖아|이라도|이나|까지|부터|처럼|보다|한테|에게)/u;
   for (const tok of rawTokens) {
     const stem = stripJosa(tok);
     for (const term of phoneTerms) {
@@ -495,21 +495,27 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
   const titles = new Set(input.recentTitles.map(normalizedText));
   const actions = new Set();
   const result = { stance, axis: raw.axis, wallpaper, motto, phoneTime, passcode, passcodeHint };
+  const allRawSecretTitles = Array.isArray(raw.secret)
+    ? raw.secret.map((s) => (record(s) && typeof s.title === 'string' ? s.title : '')).filter(Boolean)
+    : [];
   for (const tab of PHONE_APPS) {
     result[tab] = [];
     if (!Array.isArray(raw[tab])) continue;
     const maxItems = tab === 'secret' ? 3 : 2;
     for (let i = 0; i < Math.min(raw[tab].length, maxItems); i++) {
       const src = raw[tab][i];
+      // Worker가 이미 정규화한 결과(closedTab 포함)를 클라이언트가 재검증해도 통과하도록 멱등하게 분리한다
+      const preClosed = tab === 'secret' && record(src) && typeof src.closedTab === 'boolean' ? src.closedTab : null;
+      const cleanSrc = preClosed !== null ? (({ closedTab: _, ...rest }) => rest)(src) : src;
       // 구형 fixture나 누락 필드에 대한 최소 보정(엄격한 키 검사는 validEntry가 유지)
-      const item = record(src) ? {
+      const item = record(cleanSrc) ? {
         when: '',
         weakPoint: '',
         actions: [],
         ...(tab === 'secret' ? { domain: 'zearch.io' } : {}),
         ...(tab === 'memo' ? { locked: false } : {}),
-        ...src
-      } : src;
+        ...cleanSrc
+      } : cleanSrc;
       const valid = validEntry(item, tab, input, restricted, i === 0);
       const title = valid ? normalizedText(item.title) : '';
       const body = valid ? normalizedText(item.body) : '';
@@ -527,7 +533,7 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
         const evenTurns = item.turns.length === 5 ? item.turns.slice(0, 4) : item.turns;
         result[tab].push({ ...item, when: cleanWhen, turns: normalizeZptTurns(evenTurns) });
       } else if (tab === 'secret') {
-        result[tab].push({ ...item, when: cleanWhen, closedTab: i === 2 });
+        result[tab].push({ ...item, when: cleanWhen, closedTab: preClosed !== null ? preClosed : (i === 2) });
       } else {
         result[tab].push({ ...item, when: cleanWhen });
       }
@@ -538,7 +544,7 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
     result.memo[0].locked = false;
   }
   if (!PHONE_APPS.some((tab) => result[tab].length)) throw new PhoneError('BAD_OUTPUT', usage);
-  const secretTitles = result.secret.map((s) => s.title);
+  const secretTitles = [...new Set([...allRawSecretTitles, ...result.secret.map((s) => s.title)])];
   const normalHistory = [];
   if (Array.isArray(raw.normalHistory)) {
     for (const h of raw.normalHistory.slice(0, 6)) {
@@ -601,10 +607,12 @@ function confusesThirdPartyContact(line, item, scene) {
     if (!scene.includes(normalizedText(nm)) && spoken.includes(nm)) return true;
   }
   // 제3자가 exchange에서 보낸 말(other)을 유저가 자기 말처럼 복붙/대입하는 경우 차단
+  const normSpoken = normalizedText(spoken);
   for (const m of (item.exchange || [])) {
     if (m?.from !== 'other') continue;
     const otherTxt = normalizedText(m.text);
-    if (otherTxt.length >= 8 && sharesNormalizedOverlap(normalizedText(spoken), otherTxt, 8)) return true;
+    if (otherTxt.length >= 4 && normSpoken.includes(otherTxt)) return true;
+    if (otherTxt.length >= 8 && sharesNormalizedOverlap(normSpoken, otherTxt, 8)) return true;
   }
   return false;
 }

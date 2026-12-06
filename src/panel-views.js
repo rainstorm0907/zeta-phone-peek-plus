@@ -445,8 +445,11 @@
   }
 
   function renderSecretApp(entry, list) {
+    const latestPeekId = latestOwnerEdition()?.peekId || null;
     const openTabs = list.filter((e) => e.current);
-    const baseTabs = openTabs.length ? openTabs : list.slice(0, 2);
+    const baseTabs = openTabs.length
+      ? openTabs
+      : (latestPeekId ? list.filter((e) => e.peekId === latestPeekId) : list.slice(0, 3));
     const closedPool = baseTabs.filter((e) => e.closedTab && !isTabRestored(e.entryId));
     const visibleTabs = baseTabs.filter((e) => !(e.closedTab && !isTabRestored(e.entryId)));
     const normHist = normalHistoryList();
@@ -740,7 +743,10 @@
   // --- 캡처 대상: 상세면 열린 항목, 목록이면 선택 표시가 붙은 대표 항목 ---
   function captureTarget() {
     if (ui.stage !== 'app') return null;
-    return representative(ui.activeApp);
+    if (ui.activeApp === 'secret' && ui.secretView === 'history') return null;
+    const rep = representative(ui.activeApp);
+    if (rep && rep.app === 'memo' && ui.detail.memo && rep.locked && !isMemoUnlocked(rep.entryId)) return null;
+    return rep;
   }
 
   function snapLabel(entry) {
@@ -929,7 +935,7 @@
         </div>
         <div class="app-empty">
           <div>아직 불러온 기록이 없습니다.</div>
-          <button class="bn-btn violet" data-action="peek" ${ui.loading ? 'disabled' : ''}>흔적 불러오기</button>
+          <button class="bn-btn violet" data-action="peek-now" ${ui.loading ? 'disabled' : ''}>흔적 불러오기</button>
         </div>`;
     } else if (appDef.id === 'zpt') {
       contentHtml = renderZptApp(owner, entry, list);
