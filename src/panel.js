@@ -732,6 +732,21 @@
     return (st === '적대' || st === '경계') ? '#e5484d' : '#7c67ff';
   }
 
+  function captureScreenPreviewHtml() {
+    const view = shadow?.querySelector('.view');
+    if (!view) return '';
+    const clone = view.cloneNode(true);
+    clone.querySelectorAll('.app-banners, .loading-cover, .hi-btn, .zpt-drawer-backdrop').forEach((n) => n.remove());
+    clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    clone.querySelectorAll('[data-action]').forEach((n) => n.removeAttribute('data-action'));
+    clone.querySelectorAll('[data-scroll]').forEach((n) => n.removeAttribute('data-scroll'));
+    clone.querySelectorAll('input, button, textarea').forEach((n) => {
+      n.setAttribute('tabindex', '-1');
+      n.setAttribute('disabled', '');
+    });
+    return clone.outerHTML;
+  }
+
   function findEvidenceEl(appId) {
     if (!shadow) return null;
     if (appId === 'draft') return shadow.querySelector('.dr-pill') || shadow.querySelector('.dr-thread');
@@ -1072,7 +1087,7 @@
     ui.probeBusy = false;
     if (res?.conflict) {
       if (hitStop) hitStop.release(false);
-      ui.snap = { entryId, app: entry.app, actionIdx: chosenIdx, fresh: false };
+      ui.snap = { entryId, app: entry.app, actionIdx: chosenIdx, fresh: false, previewHtml: ui.snap?.previewHtml || '' };
       ui.conflict = { entryId, overwriteToken: res.overwriteToken || null };
       render();
       return;
@@ -1081,7 +1096,7 @@
     if (res?.roomState) absorbRoomState(res.roomState);
     if (!res?.ok) {
       if (hitStop) hitStop.release(false);
-      ui.snap = { entryId, app: entry.app, actionIdx: chosenIdx, fresh: false };
+      ui.snap = { entryId, app: entry.app, actionIdx: chosenIdx, fresh: false, previewHtml: ui.snap?.previewHtml || '' };
       ui.snapError = res?.error || '입력창에 넣지 못했어요.';
       render();
       return;
@@ -1320,9 +1335,10 @@
       snapGen += 1;
       ui.conflict = null;
       ui.snapError = '';
+      const previewHtml = captureScreenPreviewHtml();
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced || !canProbe(entry)) {
-        ui.snap = { entryId: entry.entryId, app: entry.app, actionIdx: 0, fresh: true };
+        ui.snap = { entryId: entry.entryId, app: entry.app, actionIdx: 0, fresh: true, previewHtml };
         render();
         return;
       }
@@ -1332,7 +1348,7 @@
       setTimeout(() => {
         ui.capturing = false;
         hitStop.release(true);
-        ui.snap = { entryId: entry.entryId, app: entry.app, actionIdx: 0, fresh: true };
+        ui.snap = { entryId: entry.entryId, app: entry.app, actionIdx: 0, fresh: true, previewHtml };
         render();
       }, 240);
       return;
