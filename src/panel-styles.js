@@ -1187,7 +1187,7 @@ globalThis.__ZDP_STYLES__ = `
       text-align: center; font-size: 19px; font-weight: 700; letter-spacing: -.4px; color: var(--text-primary);
     }
     .lk-mini-phone {
-      position: relative; z-index: 4; margin: auto; width: 232px; height: min(416px, 58vh);
+      position: relative; z-index: 4; margin: 0 auto auto; width: 232px; flex: 1 1 auto; min-height: 220px; max-height: 416px;
       border-radius: 34px; padding: 18px 16px 14px;
       display: flex; flex-direction: column; align-items: center;
       background: radial-gradient(circle at 65% 36%, rgba(36,92,78,.28), transparent 62%), #08090b;
