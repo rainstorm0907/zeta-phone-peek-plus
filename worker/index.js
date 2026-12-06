@@ -1,5 +1,5 @@
 import {
-  GEMINI_FALLBACK_MODEL, GEMINI_MODEL, PHONE_VERSION, PhoneError, geminiRequest, readGemini, validatePhoneInput, validatePhoneOutput
+  GEMINI_FALLBACK_MODEL, GEMINI_MODEL, PHONE_APPS, PHONE_VERSION, PhoneError, geminiRequest, readGemini, validatePhoneInput, validatePhoneOutput
 } from '../src/phone-contract.js';
 
 export const MAX_BODY_BYTES = 12 * 1024;
@@ -95,6 +95,34 @@ export default {
             controller.signal.removeEventListener('abort', onOuterAbort);
           }
         };
+function scoreOutcome(outcome) {
+  const res = outcome?.result;
+  if (!res) return { apps: 0, zpt: 0, usable: 0 };
+  let apps = 0;
+  let usable = 0;
+  for (const app of PHONE_APPS) {
+    const list = Array.isArray(res[app]) ? res[app] : [];
+    if (list.length > 0) apps += 1;
+    for (const it of list) {
+      if ((it.actions && it.actions.length > 0) || it.probeLine) usable += 1;
+    }
+  }
+  return { apps, zpt: Array.isArray(res.zpt) ? res.zpt.length : 0, usable };
+}
+
+function isRichOutcome(outcome) {
+  const s = scoreOutcome(outcome);
+  return s.zpt >= 1 && s.apps >= 3 && s.usable >= 1;
+}
+
+function pickBetterOutcome(a, b) {
+  const sa = scoreOutcome(a);
+  const sb = scoreOutcome(b);
+  if (sb.apps !== sa.apps) return sb.apps > sa.apps ? b : a;
+  if (sb.zpt !== sa.zpt) return sb.zpt > sa.zpt ? b : a;
+  return sb.usable > sa.usable ? b : a;
+}
+
         const fallbackable = new Set(['UPSTREAM', 'QUOTA', 'TIMEOUT', 'BAD_OUTPUT', 'MAX_TOKENS']);
         let outcome;
         try {
@@ -111,6 +139,18 @@ export default {
             if (!fallbackable.has(fbCode) || left2 < 10_000) throw fbErr;
             await new Promise((r) => setTimeout(r, 700));
             outcome = await runModel(GEMINI_MODEL, false, WORKER_TIMEOUT_MS - (Date.now() - startedAt));
+          }
+        }
+        // 1차 응답이 부분 통과(예: ZPT 유실 또는 2개 이하 앱만 생존)이면 안전한 부분 결과를 보관한 채 남은 예산으로 예비 모델을 1회만 보강 시도한다.
+        if (outcome && !isRichOutcome(outcome)) {
+          const left = WORKER_TIMEOUT_MS - (Date.now() - startedAt);
+          if (left >= MIN_FALLBACK_MS) {
+            try {
+              const backup = await runModel(GEMINI_FALLBACK_MODEL, GEMINI_FALLBACK_MODEL.startsWith('gemini-2.5-'), Math.min(left, 14_000));
+              outcome = pickBetterOutcome(outcome, backup);
+            } catch {
+              // 보강 시도가 실패해도 안전한 기존 부분 결과를 그대로 반환한다.
+            }
           }
         }
         return json(outcome);

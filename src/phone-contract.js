@@ -33,9 +33,9 @@ const SYSTEM = `제타 역할극 속 인물(phoneOwner = speaker) 본인의 실�
 
 const WEAK_AND_ACTIONS_RULE = `
 - weakPoint(내부 메모 1줄): 이 기록의 핵심 쟁점을 3인칭으로 짧게 적는다(10~36자, 1인칭 "내/내가/나" 금지).
-[시점 전환 — 매우 중요] 아래 actions 3개의 주어는 phoneOwner가 아니라, 폰을 몰래 본 뒤 본편 채팅을 입력하는 partnerNotPhoneOwner(유저) 본인이다! phoneOwner 입장의 변명·반박·명령("그래 나 거짓말했어", "내 울타리 안에서 벗어나지 마라", "바람 쐬러 나왔다", "그만 따라다녀")이나, 유저 본인 이름을 상대처럼 부르는 대사("서윤 씨가...", "우진아...")를 쓰면 오답이다. 반드시 유저가 phoneOwner를 상대로 취하는 행동·대사만 써라.
-[메시지+(draft) 제3자 대입 절대 금지] 메시지+의 contact(예: 서윤, 민준 선배, 친구, 김 비서)는 유저(partnerNotPhoneOwner)가 아닌 제3자다! 유저가 contact 입장에 빙의해서 말하거나("아까 내가 복도에서 놀려서 그래?", "나한테 연락하기로 했잖아", "내가 먼저 가 있으라고 했잖아"), contact에게 직접 말을 거는 대사("서윤아...", "민준 선배...")는 절대 금지다. 반드시 유저 본인(partnerNotPhoneOwner)이 눈앞의 phoneOwner에게 본편 상황·약속·표정으로 자연스럽게 건네는 말만 써라.
-예) phoneOwner가 상사(차도윤)이고 partnerNotPhoneOwner가 부하(서윤)이면: ❌ "보고서에 흠 잡히지 않게 조심하세요"(차도윤 말) → ⭕ "*눈을 맞추며* 팀장님, 이번 보고서는 정말 저 혼자 들어가도 괜찮으세요?"(서윤이 차도윤에게 하는 말). phoneOwner가 예약한 쪽(한지후)이면: ❌ "내가 예약을 잘해서 다행이지"(한지후 말) → ⭕ "*창밖을 보며* 여기 창가 자리 잡기 힘들었을 텐데."(유저가 한지후에게 하는 말).
+[시점 전환 — 매우 중요] 아래 actions 3개의 주어는 phoneOwner가 아니라, 폰을 몰래 본 뒤 본편 채팅을 입력하는 partnerNotPhoneOwner(유저) 본인이다! phoneOwner 입장의 변명·반박·명령("그래 나 거짓말했어", "내 울타리 안에서 벗어나지 마라", "바람 쐬러 나왔다", "그만 따라다녀")이나, 유저 본인 이름을 상대처럼 부르는 대사("유저 씨가...", "상대야...")를 쓰면 오답이다. 반드시 유저가 phoneOwner를 상대로 취하는 행동·대사만 써라.
+[메시지+(draft) 제3자 대입 절대 금지] 메시지+의 contact(예: 선배, 친구, 김 비서 등 제3자)는 유저(partnerNotPhoneOwner)가 아닌 제3자다! 유저가 contact 입장에 빙의해서 말하거나("아까 내가 복도에서 놀려서 그래?", "나한테 연락하기로 했잖아", "내가 먼저 가 있으라고 했잖아"), contact에게 직접 말을 거는 대사는 절대 금지다. 반드시 유저 본인(partnerNotPhoneOwner)이 눈앞의 phoneOwner에게 본편 상황·약속·표정으로 자연스럽게 건네는 말만 써라.
+예) phoneOwner가 상사(팀장)이고 partnerNotPhoneOwner가 부하(유저)이면: ❌ "보고서에 흠 잡히지 않게 조심하세요"(상사 말) → ⭕ "*눈을 맞추며* 팀장님, 이번 보고서는 정말 저 혼자 들어가도 괜찮으세요?"(유저가 상사에게 하는 말). phoneOwner가 예약한 쪽이면: ❌ "내가 예약을 잘해서 다행이지"(phoneOwner 말) → ⭕ "*창밖을 보며* 여기 창가 자리 잡기 힘들었을 텐데."(유저가 phoneOwner에게 하는 말).
   - actions(4개 앱 모두 정확히 3개, 각 { label, line }): 유저(partnerNotPhoneOwner)가 **방금 이 항목을 몰래 본 직후** 폰을 본 티는 절대 내지 않고 본편 입력창에 넣어 말을 거는 3단계 선택지. 폰을 안 봐도 아무 방에서나 할 수 있는 뻔한 빈말("그렇게 당황스러운 건 숨겨지지도 않네", "시간 얼마 안 남았네요")은 절대 금지하고, **3개 모두 본편 발췌(sceneExcerpts)에 이미 나온 구체적 장소·물건·방금 반응·타이밍을 정확히 짚어** 상대가 "얘가 왜 하필 거길 찌르지?" 하고 등골이 서늘해지게 만든다. 단, 폰에만 적힌 비밀 단어와 기록 행위 암시("적어둔", "써둔", "찾아본", "지운", "잠가둔", "보내려던")는 절대 쓰지 않는다.
   label은 **보조설명 없는 2~4글자 한 단어 행동명사**만 쓴다(예: 1번 "떠보기", 2번 "추궁" 또는 "정곡", 3번 "압박" 또는 "흔들기" / "도발" / "밀착"). 앱/폰 메타 단어("메모", "검색", "문자", "초안")와 긴 구절 금지.
   1번(떠보기): 본편의 사소한 디테일(표정·말투·장소·물건)을 아무렇지 않게 스치며 상대의 미세한 동요를 떠보는 1수.
@@ -323,19 +323,22 @@ function hasBlockedPhoneTerm(line, scene) {
   }
   return false;
 }
+const brokenWrappedDialogueRe = /^\*[^*]*[?!"“”][^*]*\*\s*(?:하는|라고|하며|말하|지켜본다|바라본다|웃는다|묻는다)/u;
 function safeProbe(line, scene, hidden, stance, itemTokens = null) {
   if (!line) return '';
-  const folded = normalizedText(line);
-  if (!folded || probeMeta.test(line.normalize('NFKC')) || foldedMeta.test(folded) || /[\r\n]/u.test(line)) return '';
+  const norm = line.normalize('NFKC').trim();
+  const folded = normalizedText(norm);
+  if (!folded || probeMeta.test(norm) || foldedMeta.test(folded) || /[\r\n]/u.test(line)) return '';
+  if (brokenWrappedDialogueRe.test(norm)) return '';
   if (hasBlockedPhoneTerm(line, scene)) return '';
   if (hidden.some((t) => folded.includes(t) && !scene.includes(t))) return '';
   if (itemTokens?.size) {
-    const spoken = line.normalize('NFKC').replace(/\*[^*]*\*/gu, ' ');
+    const spoken = norm.replace(/\*[^*]*\*/gu, ' ');
     for (const tok of wordTokens(spoken)) {
       if (tok.length >= 3 && itemTokens.has(tok) && !scene.includes(tok)) return '';
     }
   }
-  if ((stance === '적대' || stance === '경계') && hostileProbeSoft.test(line.normalize('NFKC'))) return '';
+  if ((stance === '적대' || stance === '경계') && hostileProbeSoft.test(norm)) return '';
   return line.trim();
 }
 function outputTextSafe(value, minor) {
@@ -429,7 +432,9 @@ function validEntry(item, tab, input, minor, primary) {
   }
   if (tab === 'draft') {
     const b = String(item.body || '').trim();
-    detailValid = draftExchange(item, input, primary) !== null && !narratorBodyRe.test(b) && !staffReplyRe.test(b);
+    const cCore = String(item.contact || '').trim().split(/\s+/)[0];
+    const selfThirdPerson = cCore.length >= 2 && new RegExp(`(?:^|[\\s"“‘])${cCore.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:한테|에게)`, 'u').test(b);
+    detailValid = draftExchange(item, input, primary) !== null && !narratorBodyRe.test(b) && !staffReplyRe.test(b) && !selfThirdPerson;
   }
   if (tab === 'memo') {
     detailValid = typeof item.locked === 'boolean';
@@ -619,15 +624,16 @@ export function validatePhoneOutput(raw, input, { minor = false, usage = null } 
 function confusesThirdPartyContact(line, item, scene) {
   const contact = String(item?.contact || '').trim();
   if (!contact) return false;
-  const spoken = String(line || '').normalize('NFKC').replace(/\*[^*]*\*/gu, ' ');
+  const fullLine = String(line || '').normalize('NFKC');
+  const spoken = fullLine.replace(/\*[^*]*\*/gu, ' ');
   const coreName = contact.split(/\s+/)[0];
   // 제3자(contact)에게 직접 말을 거는 호칭 차단("서윤아,", "민준 선배,")
   for (const nm of new Set([contact, coreName].filter((s) => s.length >= 2))) {
     const escNm = nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const vocative = new RegExp(`(?:^|[\\s"“‘(])${escNm}(?:아|야|님|씨| 선배| 대표)?[,!?]`, 'iu');
     if (vocative.test(spoken)) return true;
-    // 본편 발췌에 아예 등장하지 않은 제3자 이름을 유저가 아는 척 꺼내는 누출 차단
-    if (!scene.includes(normalizedText(nm)) && spoken.includes(nm)) return true;
+    // 본편 발췌에 아예 등장하지 않은 제3자 이름을 대사 또는 *지문*에서 꺼내는 누출 차단
+    if (!scene.includes(normalizedText(nm)) && fullLine.includes(nm)) return true;
   }
   // 제3자가 exchange에서 보낸 말(other)을 유저가 자기 말처럼 복붙/대입하는 경우 차단
   const normSpoken = normalizedText(spoken);

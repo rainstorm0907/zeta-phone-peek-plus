@@ -1271,3 +1271,67 @@ test('짧은 제3자 답장 복붙(제가 모실게요), 조사 결합 폰·문�
   assert.deepEqual(res.normalHistory.map((h) => h.title), ['학교 도서관 운영시간'], '탈락한 시크릿 검색어도 일반 방문 기록에 섞이지 않는다');
 });
 
+test('별표로 감싼 깨진 대사, 지문 속 미등장 연락처 누출, 초안 수신자 3인칭(contact한테)을 차단하되 정상 3선택지는 보존한다', () => {
+  const raw = fixture();
+  raw.draft[0].contact = '민재';
+  raw.draft[0].title = '민재';
+  raw.draft[0].body = '민재한테 그날 현장 일 물어보지 마.';
+  const resSelf = validatePhoneOutput(raw, input);
+  assert.equal(resSelf.draft.length, 0, '수신자 본인을 3인칭(민재한테)으로 부르는 초안은 차단된다');
+
+  const raw2 = fixture();
+  raw2.draft[0].contact = '민재';
+  raw2.draft[0].title = '민재';
+  raw2.draft[0].body = '그날 일은 일단 조용히 넘겨 둬.';
+  raw2.draft[0].actions = [
+    { label: '정곡', line: '*민재 오빠가 아무 일도 없었다던데요?* 하는 순간 표정을 본다.' },
+    { label: '추궁', line: '*민재 얘기가 떠올라 시선을 돌리며* "아까 왜 말 돌렸어?"' },
+    { label: '떠보기', line: '*자연스럽게 고개를 들며* "오늘따라 유독 말이 없네."' }
+  ];
+  const res2 = validatePhoneOutput(raw2, input);
+  assert.deepEqual(res2.draft[0].actions.map((a) => a.label), ['떠보기'], '깨진 별표 대사와 지문 속 미등장 연락처는 차단하고 정상 지문 대사는 보존한다');
+
+  const raw3 = fixture();
+  raw3.memo[0].actions = [
+    { label: '떠보기', line: '*자연스럽게 고개를 들며* "아까부터 소매만 자꾸 만지네."' },
+    { label: '추궁', line: '*눈을 맞추며* "오늘 비 꽤 오는데 여기서 뭐 기다렸어?"' },
+    { label: '압박', line: '*한 걸음 다가서며* "괜히 딴청 피우지 말고 바로 말해 봐."' }
+  ];
+  const res3 = validatePhoneOutput(raw3, input);
+  assert.equal(res3.memo[0].actions.length, 3, '정상 3단계 선택지는 오탐 없이 전부 살아남는다');
+});
+
+test('Worker는 1차 응답이 부분 유실(ZPT 공백)이면 예비 모델로 1회 보강하고, 보강 실패 시 안전한 부분 결과를 그대로 반환한다', async (t) => {
+  const partial = fixture();
+  partial.zpt = [];
+  partial.secret = [];
+  const rich = fixture();
+  const makeGeminiResp = (obj) => new Response(JSON.stringify({
+    candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(obj) }] } }],
+    usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 200, totalTokenCount: 300 }
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls += 1;
+    return makeGeminiResp(calls === 1 ? partial : rich);
+  });
+  const env = { PROXY_ENABLED: 'true', GEMINI_API_KEY: 'test-key', PEEK_RATE_LIMIT: { limit: async () => ({ success: true }) } };
+  const res = await worker.fetch(new Request('https://worker.example', { method: 'POST', body: JSON.stringify(input) }), env);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(calls, 2, '부분 유실 시 예비 모델로 1회 보강 호출한다');
+  assert.ok(body.result.zpt.length >= 1 && body.result.secret.length >= 1, '더 풍부한 보강 결과를 채택한다');
+
+  calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls += 1;
+    if (calls === 1) return makeGeminiResp(partial);
+    return new Response('upstream fail', { status: 503 });
+  });
+  const res2 = await worker.fetch(new Request('https://worker.example', { method: 'POST', body: JSON.stringify(input) }), env);
+  assert.equal(res2.status, 200, '보강이 실패해도 안전한 부분 결과를 오류 없이 반환한다');
+  const body2 = await res2.json();
+  assert.ok(body2.result.memo.length >= 1, '기존 부분 결과가 보존된다');
+});
+

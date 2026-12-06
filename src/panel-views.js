@@ -757,14 +757,14 @@
     return `메모 · ${entry.title}`;
   }
 
-  // --- 폰 안쪽 왼쪽 사이드 캡처 버튼 (찍을 수 있는 본문 화면이면 항상 보라, 목록·완료 항목은 회색) ---
+  // --- 폰 안쪽 왼쪽 사이드 캡처 버튼 (찍을 수 있는 미반영 본문 화면이면 보라, 목록·반영 직후·완료 항목은 회색) ---
   function isSideCapHot(entry) {
     if (!entry) return false;
     const inDetail = ui.activeApp === 'zpt'
       || (ui.activeApp === 'secret' ? ui.secretView === 'detail' : Boolean(ui.detail[ui.activeApp]));
     if (!inDetail) return false;
     if (entry.app === 'memo' && entry.locked && !isMemoUnlocked(entry.entryId)) return false;
-    return canProbe(entry);
+    return canProbe(entry) && probeStatus(entry) === 'idle';
   }
 
   function renderSideCap() {
