@@ -256,7 +256,7 @@
       hostEl.style.bottom = '0px';
       hostEl.style.right = '0px';
       hostEl.style.width = '100vw';
-      hostEl.style.height = '100vh';
+      hostEl.style.height = '100dvh';
     } else {
       hostEl.style.left = 'auto';
       const width = Math.min(380, Math.max(336, Math.floor(rightSpace - 36)));
@@ -697,15 +697,25 @@
     const btn = mountEl.querySelector('.lk-mini-phone');
     if (!btn || btn.disabled) return;
     let startY = null;
-    btn.addEventListener('pointerdown', (e) => { startY = e.clientY; });
     const end = (e) => {
       if (startY === null) return;
       const dy = startY - e.clientY;
       startY = null;
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', cancel);
       if (dy >= 24) handleAction('open-pattern', {});
     };
+    const cancel = () => {
+      startY = null;
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', cancel);
+    };
+    btn.addEventListener('pointerdown', (e) => {
+      startY = e.clientY;
+      window.addEventListener('pointerup', end, { once: true });
+      window.addEventListener('pointercancel', cancel, { once: true });
+    });
     btn.addEventListener('pointerup', end);
-    window.addEventListener('pointerup', end, { once: true });
   }
 
   function appOverlaySignature() {

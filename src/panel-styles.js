@@ -50,7 +50,7 @@ globalThis.__ZDP_STYLES__ = `
       box-shadow: 0 24px 64px rgba(0,0,0,.72), inset 0 1px 1px rgba(255,255,255,.18);
     }
     .device.mobile-full { padding: 0; border-radius: 0; background: var(--bg-canvas); box-shadow: none; }
-    .device.mobile-full .screen { border-radius: 0; }
+    .device.mobile-full .screen { border-radius: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
     .screen {
       position: relative; width: 100%; height: 100%;
       border-radius: 41px; overflow: hidden; background: #000;
@@ -1187,7 +1187,8 @@ globalThis.__ZDP_STYLES__ = `
       text-align: center; font-size: 19px; font-weight: 700; letter-spacing: -.4px; color: var(--text-primary);
     }
     .lk-mini-phone {
-      position: relative; z-index: 4; margin: 0 auto auto; width: 232px; flex: 1 1 auto; min-height: 220px; max-height: 416px;
+      position: relative; z-index: 4; margin: 0 auto auto; width: 232px; flex: 1 1 auto; min-height: 210px; max-height: 416px;
+      touch-action: none;
       border-radius: 34px; padding: 18px 16px 14px;
       display: flex; flex-direction: column; align-items: center;
       background: radial-gradient(circle at 65% 36%, rgba(36,92,78,.28), transparent 62%), #08090b;
@@ -1211,7 +1212,7 @@ globalThis.__ZDP_STYLES__ = `
     }
     .lk-mini-bar { width: 72px; height: 3.5px; border-radius: 999px; background: rgba(255,255,255,.45); margin-top: 10px; }
     .lk-av-dock {
-      position: relative; z-index: 4; margin: 0 16px 14px;
+      position: relative; z-index: 4; margin: 12px 16px 14px;
       display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;
     }
 
